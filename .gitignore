@@ -22,3 +22,7 @@ RESUME_HERE.md
 Thumbs.db
 desktop.ini
 .vscode/
+
+# Gaudi fallback — local only (has the CSE598 gaudi account; not for the shared repo)
+scripts/run_sol_gaudi.sbatch
+runs/gaudi_*.jsonl
