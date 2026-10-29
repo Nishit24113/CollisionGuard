@@ -21,7 +21,14 @@ PER_TASK="${CG_PAIRS_PER_TASK:-16}"
 CONDITIONS="${CG_CONDITIONS:-no_note note}"
 REPS="${CG_REPS:-3}"
 MODEL="${CG_MODEL:-Qwen/Qwen2.5-Coder-7B-Instruct}"
-PORT="${CG_PORT:-8000}"
+# Pick our OWN free port (shared :8000 can already be taken by another job on the
+# node -> our health check would hit THAT server, which serves a different model,
+# giving litellm "model does not exist"). Start from a job-derived base and scan up.
+_portbase="${CG_PORT:-$(( 8000 + (${SLURM_JOB_ID:-0} % 1500) ))}"
+_is_inuse() { (exec 3<>/dev/tcp/127.0.0.1/"$1") 2>/dev/null && { exec 3>&- 3<&-; return 0; } || return 1; }
+PORT="$_portbase"
+while _is_inuse "$PORT"; do PORT=$((PORT + 1)); done
+echo ">> using free port $PORT (base $_portbase) on $(hostname)"
 ARRAY_ID="${SLURM_ARRAY_TASK_ID:-0}"
 
 WORK="/scratch/$USER/collisionguard"
