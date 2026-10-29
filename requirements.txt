@@ -1,0 +1,13 @@
+# CollisionGuard — agent execution + outcome checks (Nishit's part)
+# Pinned loosely; pin exactly once validated on Sol.
+openai>=1.40            # OpenAI-compatible client for vLLM / SGLang endpoints
+pyyaml>=6.0             # config
+tenacity>=8.2           # retry wrapper around model calls
+# --- predictors / features (Krish's part; here so one env runs everything) ---
+sentence-transformers>=3.0   # frozen MiniLM embeddings of task descriptions
+scikit-learn>=1.3            # PCA, regularized classifiers, metrics
+numpy>=1.26
+scipy>=1.11
+# --- serving: REQUIRED (the self-contained Sol job serves the model locally) ---
+vllm>=0.6          # big CUDA download; install on a node with internet (login node). Serves /v1/chat/completions for the openai/ route.
+# Testing of generated code uses the benchmark repos' own pytest; installed per-repo at runtime.

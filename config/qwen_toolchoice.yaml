@@ -1,0 +1,10 @@
+# Agent-config override passed to CooperBench's mini_swe_agent_v2 via --agent-config.
+# Forces tool_choice=required so vLLM guarantees a tool call each turn (guided
+# decoding). Without it, tool_choice defaults to "auto" and Qwen2.5-Coder-7B
+# answers in prose instead of emitting a <tool_call>, so the agent spins to its
+# step limit with an empty patch. Requires vLLM >= 0.8.3 (we run 0.32).
+config:
+  model:
+    model_kwargs:
+      drop_params: true
+      tool_choice: required

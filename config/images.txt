@@ -1,0 +1,30 @@
+# CooperBench task images to build (one .sif per TASK). This is the LITE subset
+# (26 tasks → 100 pair-evals); it also covers the flash + flash_10 subsets.
+# For the `core` subset, also add: dspy_task task8563
+# Build all with: sbatch scripts/build_sif_job.sbatch config/images.txt
+dottxt_ai_outlines_task task1655
+dottxt_ai_outlines_task task1706
+dspy_task task8394
+dspy_task task8587
+dspy_task task8635
+go_chi_task task26
+go_chi_task task27
+go_chi_task task56
+huggingface_datasets_task task3997
+huggingface_datasets_task task6252
+llama_index_task task17244
+llama_index_task task18813
+openai_tiktoken_task task0
+pallets_click_task task2068
+pallets_click_task task2800
+pallets_click_task task2956
+pallets_jinja_task task1465
+pallets_jinja_task task1559
+pallets_jinja_task task1621
+pillow_task task25
+pillow_task task68
+pillow_task task290
+react_hook_form_task task85
+react_hook_form_task task153
+samuelcolvin_dirty_equals_task task43
+typst_task task6554
