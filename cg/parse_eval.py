@@ -31,6 +31,8 @@ def eval_json_to_trial(
     timestamp: str = "",
     individual_a_complete: bool = False,
     individual_b_complete: bool = False,
+    model: str = "",
+    engine: str = "",
 ) -> TrialResult:
     data = json.loads(Path(eval_path).read_text(encoding="utf-8"))
 
@@ -46,6 +48,8 @@ def eval_json_to_trial(
         rep=rep,
         seed=seed,
         note=note,
+        model=model,
+        engine=engine,
         success=bool(data.get("both_passed", False)),
         merged_clean=(status == "clean"),
         textual_conflict=(status in ("conflict", "conflicts")),

@@ -60,6 +60,8 @@ class TrialResult:
     rep: int
     seed: int
     note: Optional[str] = None       # the coordination note used (note condition)
+    model: str = ""                  # served model id, e.g. Qwen/Qwen2.5-Coder-32B-Instruct
+    engine: str = ""                 # inference engine: vllm_cuda | vllm_gaudi
 
     # --- primary outcome (the label S the proposal defines) ---
     success: bool = False            # merged cleanly AND both test suites pass
