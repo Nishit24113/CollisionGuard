@@ -21,6 +21,7 @@ PER_TASK="${CG_PAIRS_PER_TASK:-16}"
 CONDITIONS="${CG_CONDITIONS:-no_note note}"
 REPS="${CG_REPS:-3}"
 MODEL="${CG_MODEL:-Qwen/Qwen2.5-Coder-7B-Instruct}"
+TOOL_PARSER="${CG_TOOL_PARSER:-hermes}"   # hermes = Qwen2.5-Coder; qwen3_coder = Qwen3-Coder family
 # Pick our OWN free port (shared :8000 can already be taken by another job on the
 # node -> our health check would hit THAT server, which serves a different model,
 # giving litellm "model does not exist"). Start from a job-derived base and scan up.
@@ -125,7 +126,7 @@ case "$ENGINE" in
     # the window before compaction fires -> litellm ContextWindowExceededError (aborts).
     vllm serve "$MODEL" --dtype bfloat16 --tensor-parallel-size 1 \
         --max-model-len 32768 --gpu-memory-utilization 0.90 \
-        --enable-auto-tool-choice --tool-call-parser hermes \
+        --enable-auto-tool-choice --tool-call-parser "$TOOL_PARSER" \
         --host 0.0.0.0 --port "$PORT" > "$LOGS/serve_${SLURM_JOB_ID}_${ARRAY_ID}.log" 2>&1 &
     ;;
   vllm_gaudi)
@@ -168,6 +169,8 @@ python -m cg.run_experiment \
     --offset "$OFFSET" --limit "$PER_TASK" \
     --conditions $CONDITIONS \
     --reps "$REPS" \
+    --trial-timeout "${CG_TRIAL_TIMEOUT:-2400}" \
+    --trial-retries "${CG_TRIAL_RETRIES:-1}" \
     --out "$OUT"
 RC=$?
 
