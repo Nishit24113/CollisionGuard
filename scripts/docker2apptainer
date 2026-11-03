@@ -81,7 +81,16 @@ def main() -> int:
         cid = a[i]
         rest = a[i + 1:]                                  # e.g. ["bash", "-lc", "<command>"]
         cmd = ["apptainer", "exec", "--pwd", cwd,
-               "--env", "GIT_CONFIG_GLOBAL=/tmp/cg_gitconfig"]
+               "--env", "GIT_CONFIG_GLOBAL=/tmp/cg_gitconfig",
+               # Keep the agent out of interactive/alt-screen TUIs. A weak 7B that runs
+               # `git log`, `less`, `man`, or `nano` otherwise enters the alt-screen
+               # buffer, gets terminal-escape garbage back every step, can't recover,
+               # and burns its whole step budget -> LimitsExceeded with an empty patch.
+               "--env", "TERM=dumb",                      # no cursor addressing / alt-screen
+               "--env", "PAGER=cat", "--env", "GIT_PAGER=cat",   # git/man don't page
+               "--env", "EDITOR=true", "--env", "GIT_EDITOR=true", "--env", "VISUAL=true",  # editors no-op
+               "--env", "GIT_TERMINAL_PROMPT=0",          # git never blocks on a prompt
+               "--env", "DEBIAN_FRONTEND=noninteractive"]
         for e in envs:
             cmd += ["--env", e]
         cmd += [f"instance://{cid}", *rest]
