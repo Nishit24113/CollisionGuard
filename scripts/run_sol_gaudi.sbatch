@@ -17,10 +17,23 @@
 #SBATCH --mail-type=BEGIN,END,FAIL,REQUEUE,TIME_LIMIT
 #SBATCH --mail-user=<asurite>@asu.edu       # TODO: your ASU email
 #
-# Gaudi (HPU) runner. Serves the coding model inside
-# the prebuilt Habana vLLM container and runs the SAME CollisionGuard pipeline as
-# the A100 job. Same results format -> comparable / mergeable with A100 output.
-# Self-contained (does not source cg_job_body.sh) so Gaudi stays isolated.
+# CollisionGuard — Gaudi (HPU) open-model runner.
+#
+# Serves a DENSE coding model (default Qwen2.5-Coder-32B-Instruct) inside ASU's
+# prebuilt Habana vLLM container and runs the CollisionGuard pipeline against it.
+# Output format matches the A100/API runners, so shards merge together.
+#
+# Teammates: (1) set `-A` and `--mail-user` above to your own Gaudi-enabled account
+#   and ASU email; (2) submit with CG_* env overrides, e.g.
+#     CG_TAG=g1 CG_SUBSET=flash CG_PAIRS_PER_TASK=10 sbatch --array=0-4%5 scripts/run_sol_gaudi.sbatch
+#   Each array task serves the model once and runs its shard of pairs; CG_TAG keeps
+#   parallel jobs' outputs separate. Resume-safe: one JSONL row per trial + rsync
+#   backup to $HOME, so a preempt/restart continues from the last completed trial.
+#
+# This Habana fork needs VLLM_SKIP_WARMUP=true (HPU graph warmup is unstable) and the
+# `hermes` tool parser (Qwen2.5 chat template). MoE models (e.g. Qwen3-Coder-30B-A3B)
+# are NOT viable here (slow + no qwen3_coder parser) — use a dense model, or the API
+# runner (scripts/run_sol_api.sbatch) for other models.
 set -uo pipefail
 
 WORK="/scratch/$USER/collisionguard"
@@ -31,9 +44,8 @@ RESULTS="$WORK/runs"; LOGS="$WORK/logs"
 NOTES="$WORK/notes_${TAG}"
 DURABLE="$HOME/collisionguard_results"
 CONTAINER="${CG_GAUDI_SIF:-/data/sse/gaudi/containers/vllm-gaudi.sif}"
-MODEL="${CG_MODEL:-Qwen/Qwen2.5-Coder-7B-Instruct}"; export CG_MODEL="$MODEL"; export CG_ENGINE=vllm_gaudi  # serve + run_experiment use the SAME model
-PARSER="${CG_TOOL_PARSER:-hermes}"            # hermes = Qwen2.5-Coder; qwen3_coder = Qwen3-Coder family
-SUBSET="${CG_SUBSET:-flash}"; PER_TASK="${CG_PAIRS_PER_TASK:-1}"
+MODEL="${CG_MODEL:-Qwen/Qwen2.5-Coder-32B-Instruct}"; export CG_MODEL="$MODEL"; export CG_ENGINE=vllm_gaudi  # dense model; serve + run_experiment use the SAME one
+SUBSET="${CG_SUBSET:-flash}"; PER_TASK="${CG_PAIRS_PER_TASK:-10}"
 CONDITIONS="${CG_CONDITIONS:-no_note note}"; REPS="${CG_REPS:-3}"
 ARRAY_ID="${SLURM_ARRAY_TASK_ID:-0}"
 OUT="$RESULTS/${TAG}_shard_${ARRAY_ID}.jsonl"
@@ -65,20 +77,20 @@ on_preempt(){ echo ">> SIGUSR1: flush + requeue"; cleanup; exit 0; }
 trap on_preempt USR1; trap cleanup EXIT TERM
 
 # --- serve Qwen2.5-Coder inside the Habana vLLM container (HPU) ---
-TP="${SLURM_GPUS_ON_NODE:-2}"            # tensor-parallel size = #Gaudi cards (bump -G above to 4 -> TP=4)
+TP="${SLURM_GPUS_ON_NODE:-4}"            # tensor-parallel size = number of Gaudi cards (follows -G)
 echo ">> starting vLLM (Habana container) on :$PORT with tensor-parallel-size=$TP"
 nohup apptainer exec --bind "$WORK":"$WORK" --bind "$HLOG":/var/log/habana_logs "$CONTAINER" bash -lc "
   export HF_HOME='$HF_HOME' HUGGINGFACE_HUB_CACHE='$HF_HOME/hub' HABANA_LOGS_DIR=/var/log/habana_logs PYTHONNOUSERSITE=1
-  export VLLM_SKIP_WARMUP=true          # HPU graph warmup is slow/fragile; skip it (first request a bit slower)
-  export PT_HPU_LAZY_MODE=1             # lazy mode (matches the Habana-fork's expected mode)
+  export VLLM_SKIP_WARMUP=true          # required: HPU graph warmup is unstable on this fork
+  export PT_HPU_LAZY_MODE=1             # lazy mode expected by the Habana vLLM fork
   vllm serve '$MODEL' --dtype bfloat16 --max-model-len 32768 \
     --tensor-parallel-size $TP \
-    --enable-auto-tool-choice --tool-call-parser $PARSER \
+    --enable-auto-tool-choice --tool-call-parser hermes \
     --host 0.0.0.0 --port $PORT
 " > "$LOGS/serve_gaudi_${SLURM_JOB_ID}_${ARRAY_ID}.log" 2>&1 &
 SRV=$!
 
-echo ">> waiting for endpoint (up to ~70 min: first 32B run downloads ~65GB + loads across cards)..."
+echo ">> waiting for endpoint (first run downloads the model weights once, then loads across cards)..."
 for i in $(seq 1 420); do
   curl -sf "http://127.0.0.1:${PORT}/v1/models" >/dev/null 2>&1 && { echo ">> server healthy ~$((i*10))s"; break; }
   kill -0 "$SRV" 2>/dev/null || { echo "!! server died; see serve_gaudi log"; exit 1; }
