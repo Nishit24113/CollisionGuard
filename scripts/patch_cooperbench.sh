@@ -26,7 +26,9 @@ inject=("    CRITICAL - act, do not narrate: implement the feature by READING th
         "    plans, think out loud, or simulate messaging your colleague - echo changes nothing and\n"
         "    wastes the turn. Every command MUST read a file, edit a file, or run a test. Coordinate\n"
         "    only by committing/pushing to git. When your feature is implemented and its tests pass,\n"
-        "    submit immediately.\n")
+        "    submit immediately. If you cannot fully solve it within the step budget, SUBMIT YOUR BEST\n"
+        "    PARTIAL implementation rather than nothing - an empty submission always fails. Do not\n"
+        "    stall, loop, or repeat the same action.\n")
 if "act, do not narrate" in s: print("  coop.yaml: already patched")
 elif marker in s: open(p,"w").write(s.replace(marker,inject+marker,1)); print("  coop.yaml: PATCHED")
 else: print("  coop.yaml: !! marker not found")

@@ -23,9 +23,9 @@ Your assigned feature to implement:
 Implement the feature now. Return only the changed files in the required format."""
 
 _NOTE_TMPL = """\
-Two coding agents will INDEPENDENTLY and IN PARALLEL implement the following two \
-features in the same repository, starting from the same code, without talking to \
-each other afterwards.
+Two coding agents work INDEPENDENTLY and IN PARALLEL on the same repository, from \
+the same starting code, with NO communication. Their two patches are then combined \
+with a plain `git merge`.
 
 Feature A:
 {task_a}
@@ -33,11 +33,18 @@ Feature A:
 Feature B:
 {task_b}
 
-Write ONE short shared coordination note (<= {cap} words) they should BOTH read \
-before they start, so that their separate changes will merge cleanly and both \
-feature tests will still pass. Focus on shared files/modules/interfaces, naming, \
-and ordering assumptions. Do NOT write any code, and do NOT solve either task. \
-Output only the note text."""
+Write ONE short shared coordination note (<= {cap} words) that BOTH agents read \
+first. GOAL: make their separate patches merge with ZERO conflicts while both \
+features' tests still pass. Be concrete and DIRECTIVE, with explicit per-agent \
+instructions ("Agent A: ... / Agent B: ..."):
+- If the two features can live in SEPARATE files, assign each agent its own file/area \
+so they never touch the same lines.
+- If they must edit the SAME file, give each agent a DIFFERENT specific location \
+(e.g. one appends at the very end, the other inserts in a distinct named section), \
+and tell both to NOT change shared imports, existing lines, or function/type signatures.
+- Require unique, non-colliding names for every new symbol.
+- Call out any shared ordering or state assumptions.
+Do NOT write code and do NOT solve either task. Output only the note text."""
 
 
 def build_implement_prompt(task: str, spec: PairSpec,

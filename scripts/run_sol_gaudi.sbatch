@@ -42,7 +42,7 @@ WORK="/scratch/$USER/collisionguard"
 TAG="${CG_TAG:-gaudi}"
 RESULTS="$WORK/runs"; LOGS="$WORK/logs"
 NOTES="$WORK/notes_${TAG}"
-DURABLE="$HOME/collisionguard_results"
+DURABLE="$WORK/durable"                     # keep backups on /scratch, NOT /home (small quota); copy /scratch -> laptop for the real archive
 CONTAINER="${CG_GAUDI_SIF:-/data/sse/gaudi/containers/vllm-gaudi.sif}"
 MODEL="${CG_MODEL:-Qwen/Qwen2.5-Coder-32B-Instruct}"; export CG_MODEL="$MODEL"; export CG_ENGINE=vllm_gaudi  # dense model; serve + run_experiment use the SAME one
 SUBSET="${CG_SUBSET:-flash}"; PER_TASK="${CG_PAIRS_PER_TASK:-10}"
@@ -59,6 +59,8 @@ module load mamba/latest; eval "$(conda shell.bash hook)"; source activate "$WOR
 export PATH="$WORK/env/bin:$PATH"            # ensure env python/cooperbench win
 module load apptainer 2>/dev/null || true
 export CG_SIF_DIR="$WORK/sif"
+export APPTAINER_CACHEDIR="$WORK/.apptainer/cache"; export APPTAINER_TMPDIR="$WORK/.apptainer/tmp"
+mkdir -p "$APPTAINER_CACHEDIR" "$APPTAINER_TMPDIR"   # keep Apptainer off /home — a full /home breaks `instance start`
 export MSWEA_DOCKER_EXECUTABLE="$WORK/scripts/docker2apptainer"; chmod +x "$MSWEA_DOCKER_EXECUTABLE" 2>/dev/null || true
 
 # free port (don't collide with other jobs on the node)

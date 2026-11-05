@@ -60,18 +60,34 @@ def main(argv: list[str]) -> None:
     models = sorted({r.get("model", "") for r in rows})
     print(f"TRIALS {len(rows)} | pairs {len(set(r['pair_id'] for r in rows))} "
           f"| both_passed {sum(bool(r['success']) for r in rows)} | models {models}")
-    print(f"{'cond':8}{'n':>4}{'pass':>5}{'bothAppl':>9}{'naiveClean':>11}{'unionResc':>10}{'hardConf':>9}")
+    # Engagement (both/one/none applied) is measured over COMPLETED trials only
+    # (error is None) — a failure row has no apply_status and would otherwise be
+    # miscounted as "noneApplied". Merge-outcome columns are over bothApplied.
+    print(f"{'cond':8}{'n':>4}{'comp':>5}{'pass':>5}{'both':>5}{'one':>5}{'none':>5}"
+          f"{'naiveCln':>9}{'unionRsc':>9}{'hardCnf':>8}")
     for cond in ("no_note", "note"):
         sub = [r for r in rows if r["condition"] == cond]
         if not sub:
             continue
-        ba = [r for r in sub if _both_applied(r)]
+        comp = [r for r in sub if r.get("error") is None]
+        both = one = none = 0
+        for r in comp:
+            a, b = _apply(r)
+            aa, bb = (a == "applied"), (b == "applied")
+            if aa and bb:
+                both += 1
+            elif aa or bb:
+                one += 1
+            else:
+                none += 1
+        ba = [r for r in comp if _both_applied(r)]
         nc = sum(1 for r in ba if _strategy(r) == "naive" and r.get("merged_clean"))
         ur = sum(1 for r in ba if _strategy(r) == "union")
         hc = sum(1 for r in ba if r.get("textual_conflict")
                  or (_strategy(r) == "naive" and not r.get("merged_clean")))
-        print(f"{cond:8}{len(sub):>4}{sum(bool(r['success']) for r in sub):>5}"
-              f"{len(ba):>9}{nc:>11}{ur:>10}{hc:>9}")
+        npass = sum(bool(r["success"]) for r in sub)
+        print(f"{cond:8}{len(sub):>4}{len(comp):>5}{npass:>5}{both:>5}{one:>5}{none:>5}"
+              f"{nc:>9}{ur:>9}{hc:>8}")
     print("merge strategy:", dict(Counter(_strategy(r) for r in rows)))
     print("both_passed by strategy:",
           {s: f"{sum(bool(r['success']) for r in rows if _strategy(r) == s)}/"

@@ -36,7 +36,7 @@ WORK="/scratch/$USER/collisionguard"
 RESULTS="$WORK/runs"
 NOTES="$WORK/notes"
 LOGS="$WORK/logs"
-DURABLE="$HOME/collisionguard_results"          # small JSONL/notes; home is backed up
+DURABLE="$WORK/durable"                         # on /scratch, NOT /home (tiny quota); copy /scratch -> laptop for the real archive
 OUT="$RESULTS/shard_${ARRAY_ID}.jsonl"
 mkdir -p "$RESULTS" "$NOTES" "$LOGS" "$DURABLE"
 
