@@ -48,9 +48,17 @@ cleanup(){ kill "$PROXY" 2>/dev/null
            ids=$(docker ps -aq --filter "label=cg.job=$CG_JOB_PREFIX"); [ -n "$ids" ] && docker rm -f $ids >/dev/null; }
 trap cleanup EXIT INT TERM
 
+# Up to 3 preflight tries per role: some models (DeepSeek) sometimes keep re-verifying
+# the file past the turn allowance, which is behaviour noise, not a broken endpoint. A
+# real failure (bad key, missing model, no tool calls) fails all 3. Every try is kept.
 for ROLE in worker planner; do
-  "$PY" -m cg.preflight --from-config "$CG_CONFIG" --role "$ROLE" \
-      --out "$EXP_DIR/preflight/${ROLE}_${JOB}.json" || { echo "!! $ROLE preflight FAILED"; exit 4; }
+  ok=""
+  for TRY in 1 2 3; do
+    if "$PY" -m cg.preflight --from-config "$CG_CONFIG" --role "$ROLE" \
+        --out "$EXP_DIR/preflight/${ROLE}_${JOB}_try${TRY}.json"; then ok=1; break; fi
+    echo ">> $ROLE preflight try $TRY failed; retrying"; sleep 5
+  done
+  [ -n "$ok" ] || { echo "!! $ROLE preflight FAILED (3 tries)"; exit 4; }
 done
 
 "$PY" -m cg.run_experiment --config "$CG_CONFIG" --shard "${CG_SHARD:-0}" --num-shards "${CG_NUM_SHARDS:-1}" \

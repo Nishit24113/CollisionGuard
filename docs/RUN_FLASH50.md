@@ -167,3 +167,10 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   They are bottlenecked on the heavy outlines tasks (30-60 min/trial). Missing so far: 1
   DeepSeek trial and 1 laguna trial (3 timeouts each). The monitor lapsed 07:56-10:35,
   so those were found by a status check, not alerted.
+- **2026-11-08 16:40, DeepSeek shard 0 finished rep 0 (26/26 ok), then failed the worker
+  preflight at the start of the reps-1..2 pass.** The model again made 8 re-verification
+  calls (xxd, od, base64, wc ...) without answering. This is behaviour noise: the same
+  model passed earlier and had just completed 26 real trials. Fix: `scripts/run_local.sh`
+  now tries preflight up to 3 times per role. A real failure (dead key, missing model, no
+  tool calls) still fails all 3, and every try's JSON is kept. The shard was restarted:
+  rep-0 trials are skipped, reps 1-2 run. Old log: `logs/flash50_deepseek4_s0_rep0done.log`.
