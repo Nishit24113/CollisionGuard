@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (both agents read before coding):**\n\nBoth features go in `src/jinja2/ext.py` — do NOT create new files. To guarantee a clean merge:\n\n- **Agent A (i18n cache):** Work ONLY inside the existing `InternationalizationExtension` class. Add cache methods (`_init_cache`, `_get_from_cache`, `_put_in_cache`, `_update_cache_size`, `clear_cache`) at the END of the class body, after `_parse_block`. Add `i18n_cache_size=128` as the LAST entry in the existing `environment.extend(...)` call inside `InternationalizationExtension`. Do not touch anything else in the file.\n\n- **Agent B (extractor):** Append `TranslationExtractorExtension` and the `extractor` alias at the very END of `ext.py`, after all existing classes. Do not modify `InternationalizationExtension`, existing imports, or any existing `environment.extend` calls. You need no new imports.\n\n- Neither feature requires changing shared imports, signatures, or defaults. All new symbols are uniquely prefixed (`_cache*` vs `_extraction_markers`, `TranslationExtractorExtension`). No ordering/state conflicts: A's state lives per-`InternationalizationExtension` instance; B's per-environment `_extraction_markers` list is independent.",
+  "meta": {
+    "pair_id": "pallets_jinja_task/task1559/f6-f9",
+    "feat_a": 6,
+    "feat_b": 9,
+    "task_a_sha256": "7264ecb0da3ca52aa66edf0ee318b58ecca0fc78365d75f51d476f6db9f40c89",
+    "task_b_sha256": "64bdd17b8d8ae3d477bb3bdc91819d1d22e0c28c693898fb32c6bdb330b5337c",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1635,
+    "completion_tokens": 269,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:45:49"
+  }
+}

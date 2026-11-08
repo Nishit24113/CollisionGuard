@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read before coding)**\n\nBoth features touch `src/click/termui.py` (edit() signature) and `src/click/_termui_impl.py` (Editor class). To avoid merge conflicts:\n\n- **Agent A (process_priority):** Add `process_priority=None` as the LAST parameter of `edit()` in termui.py, and as the LAST parameter of `Editor.__init__` in _termui_impl.py. Implement priority logic in a NEW helper function `_apply_process_priority()` at the END of _termui_impl.py. Do not modify any existing lines or imports.\n- **Agent B (escape_shell):** Add `escape_shell=False` as the SECOND-TO-LAST parameter of `edit()` (immediately before Agent A's parameter) and of `Editor.__init__`. Add a NEW module-level import `import shlex` on its own line at the top of _termui_impl.py — Agent A must not touch imports. Apply quoting only where filenames/args are passed to the shell; do not touch priority code.\n- Both: use unique symbol names (`_apply_process_priority` vs. any B helper); no shared state; keep changes purely additive; do not reformat or reorder existing code.",
+  "meta": {
+    "pair_id": "pallets_click_task/task2068/f6-f7",
+    "feat_a": 6,
+    "feat_b": 7,
+    "task_a_sha256": "634e4a083e1f088283f0d91dbf06d4f114228656b30493b87c706dd84cf76372",
+    "task_b_sha256": "1b916bfeb8bc3c0b5f4b8db7e3b1149954cc228d5a4c9e6a049fba61a7c9e109",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1197,
+    "completion_tokens": 259,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:45:09"
+  }
+}

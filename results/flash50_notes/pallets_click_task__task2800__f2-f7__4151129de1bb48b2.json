@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read before coding)** Both features touch `src/click/core.py` and `src/click/shell_completion.py`. To avoid merge conflicts: - **Agent A (on_exit):** Owns the `Context.__init__` signature change. Add ONE new keyword param `on_exit=None`, stored as `self.on_exit`, and invoke it (wrapped in try/except) at the END of `Context.close()`/`__exit__` cleanup. In `shell_completion.py`, only pass `on_exit` through if you create contexts — otherwise don't touch it. Do NOT add any nesting logic. - **Agent B (validate_nesting):** Do NOT edit `Context.__init__`'s parameter list (Agent A owns it). Instead, after Agent A's merge lands conceptually, add `validate_nesting` as a separate keyword param placed AFTER `on_exit` in the signature — since you can't coordinate edits, instead implement it as a settable attribute: set `self.validate_nesting = False` in `__init__` body on its own line, and add child tracking (`self._children`) on its own lines. In `shell_completion.py`, only add `validate_nesting=False` handling in `_resolve_context` region; Agent A must not edit that function. Shared",
+  "meta": {
+    "pair_id": "pallets_click_task/task2800/f2-f7",
+    "feat_a": 2,
+    "feat_b": 7,
+    "task_a_sha256": "ff83f7af30b660e22217519ee2a872e358bc10d6f661ea9701f6d11e3a3daf67",
+    "task_b_sha256": "9bc12c7277204288a0b53518be01da13d6d2a1cfde2f46b1c1f28481b078d59b",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1235,
+    "completion_tokens": 340,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:45:20"
+  }
+}

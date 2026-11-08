@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination Note (read before coding)**\n\nBoth features touch `src/click/core.py`. To avoid merge conflicts:\n\n**Agent A (auto_complete):** Work only in the `Option` class and the option-decorator/parameter-constructor region of `core.py`, plus a new `_smart_complete` helper and completion registry placed at the END of `core.py`. Add `auto_complete=False` as a new optional kwarg; store it in the info dict only. Do not modify `Context`, `Command`, or `Group`.\n\n**Agent B (track_changes):** Work only in the `Command`/`Group` constructors (add optional `track_changes=False` kwarg) and the `Context` class (new `_track_changes`, `_option_history` attributes and new `get_option_history()` method). Do not modify `Option` or the option decorator.\n\n**Shared rules:** All new symbols must be uniquely prefixed (`_smart_complete`, `_option_history`, `get_option_history`, `auto_complete`, `track_changes`) — no overlapping names. No changes to existing signatures, imports, or defaults; only additive kwargs. Neither agent edits `src/click/types.py` unless strictly required; if so, append new code at the file end only. No ordering assumptions between features.",
+  "meta": {
+    "pair_id": "pallets_click_task/task2956/f1-f8",
+    "feat_a": 1,
+    "feat_b": 8,
+    "task_a_sha256": "fc7e2bcf72a632b92986d382bfe5ae7d6c02bc3d8874d0816ff6fe7eb6c2f5e4",
+    "task_b_sha256": "3a0b7b45b5b80c0357c38d1117375d2da8c558a23aa969440127848566e2f7e4",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1425,
+    "completion_tokens": 266,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-07T23:21:35"
+  }
+}

@@ -1,0 +1,169 @@
+# Full-flash run log (Air, local Docker controller)
+
+Started 2026-11-08. Recorded before any full-flash outcome existed.
+
+## Design
+| | |
+|---|---|
+| Pairs | all 50 CooperBench `flash` pairs (20 tasks, 11 repos), subset order |
+| Setting | coop, no messaging; mini-SWE-agent v2; raw merge (no union, no resolver) |
+| Conditions | `no_note`, `note` (note prompt v3, augment aug2, <= 150 words) |
+| Cells | A: `glm-5-3-flash` (low) · C: `deepseek-v4-1-flash` (low); planner `glm-5-3-flash` (low) for both |
+| Reps | 3, seeds 0/1/2. Order: rep 0 for all pairs first, then reps 1-2 |
+| Limits | 100 agent steps; 3600 s per pair trial (raised from the pilot's 2400 s); max 3 infra attempts |
+| Profiles | `config/air_glm_flash.yaml` (hash 4a2017a44b), `config/air_deepseek_flash.yaml` (hash cff5174129) |
+| Total | 50 x 2 x 3 = 300 pair trials per cell, 600 overall |
+
+## Execution
+- Controller: this workstation. Task containers run in local Docker (`CG_BACKEND=docker`,
+  linux/amd64 under emulation); inference runs on ASU Air.
+- Each cell is split into 2 shards (pair index mod 2). Each shard uses its OWN key and
+  runs one pair trial at a time, so at most about 4 concurrent requests per model:
+  GLM s0 `VOYAGER_API_KEY_02`, s1 `_06`; DeepSeek s0 `_03`, s1 `_08`.
+  Shard 1 of each cell starts once the evaluator gate on the new tasks completes.
+- Command: `CELL=<profile> SHARD=<k> NSH=2 KEY=<label> bash scripts/run_flash50.sh`
+
+## Predeclared rules
+1. **Evaluator gate.** The 8 pilot tasks passed (88/88, `experiments/controls_pilot8`).
+   The other 12 tasks are gated while trials run. **A task's trials are excluded from
+   analysis if its gate fails.** Excluded tasks are reported, never silently dropped.
+2. **Missing data.** Trials that exhaust 3 attempts are reported as missing (infra),
+   never as coding failures.
+3. Stage-1 pilot results (`air-*-mswe__*`) are development evidence. They are not
+   pooled with this run.
+
+## Incidents
+- **2026-11-08 01:42, DeepSeek shard 1, worker preflight failed at `multi_turn`.** The
+  model made 4 consecutive tool calls (re-checking the file) and the old check allowed
+  only 3. The key and model were fine; the check was too strict. The driver then started
+  its reps 1-2 pass, which was stopped before running any trial (no `attempts_shard1.jsonl`
+  existed). Fixes:
+  - `cg/preflight.py` allows up to 8 turns and records the extra commands. The pass
+    condition is unchanged: the answer must contain the tool-only token.
+  - `scripts/run_flash50.sh` now stops if the rep-0 pass fails, instead of falling
+    through to reps 1-2.
+
+  The shard was restarted at 01:47 with the same key (`_08`). The aborted log is kept as
+  `logs/flash50_deepseek_s1_aborted_preflight.log`. No outcome data was affected.
+- **2026-11-08 ~01:45, cause of the DeepSeek timeouts in the pilot.** The cause is the
+  model's own reasoning, not gateway queueing. At `reasoning_effort=low`, single
+  DeepSeek-V4.1-Flash calls produced up to ~10.5K reasoning tokens (645 s for one call).
+  The agent's client gave up on some calls at ~12-15 min (proxy shows 502 BrokenPipe).
+  The pilot click/note trial timed out twice at 2400 s. The full run uses 3600 s;
+  timeouts that remain are reported as missing (infra), per rule 2.
+- **Cost tracking.** Air returns `x-litellm-response-cost` per call and a running
+  `x-litellm-key-spend` per key, and the proxy logs record both. Measured per trial
+  attempt in the pilot: GLM about $0.08, DeepSeek about $0.38. Projected for 600 trials:
+  about $140-160. A key that hits a spend limit would make its shard's trials fail as
+  infra (missing), not as coding failures.
+- **2026-11-08, gate on the new 12 tasks: `go_chi_task/task56` f1 `large_patch` failed once.**
+  The tests ran but `go test` printed no results and exited 1. Two immediate reruns of the
+  same control passed 8/8, and so did a gold-only rerun. Outputs are in
+  `experiments/controls_flash_new12/outputs/*_rerun*.txt`. The original failing row is
+  kept in `controls.jsonl` unchanged.
+  - **Decision:** treat it as a transient Go-toolchain failure under amd64 emulation and
+    keep task56. Every other control on that task passes.
+  - **Caveat:** the same flake can hit trial evaluation, turning a correct result into a
+    false "fail" for go_chi trials. Count failures with empty test output separately before
+    interpreting go_chi results.
+- **2026-11-08 ~02:00, cost decision.** The user chose to continue the full design (both
+  cells, 3 reps) after being shown the ~$140-160 projection. No config change.
+- **2026-11-08 02:40, DeepSeek re-sharded from 2 to 4 shards.** Measured throughput at 02:33:
+  GLM about 11 trials/h (about 27 h for 300), DeepSeek about 3.6 trials/h (about 80 h).
+  DeepSeek is bound by long per-call reasoning, not by local CPU or gateway queueing.
+  Fix: 4 DeepSeek shards (pair index mod 4) on keys `_03`, `_08`, `_09`, `_10`. That is
+  up to about 8 concurrent DeepSeek requests, above the plan's starting cap of 4, raised
+  on the measured evidence above. Design and config hash are unchanged, and the 3
+  recorded trials are skipped on resume. The two in-flight attempts, which had no attempt
+  row yet, were stopped. Their partial logs are kept in `cglogs_aborted/`, so a restarted
+  attempt 0 cannot reuse a half-written directory.
+  Logs: `logs/flash50_deepseek4_s{0..3}.log`; the old 2-shard logs are kept.
+- **2026-11-08 02:40, extra worker cells added at the user's request ("smaller/faster
+  models").** None of these models are in the CooperBench paper. Each cell is the same
+  design as `air_glm_flash` (same fixed GLM planner and note text), on its own key with
+  1 shard. Candidates went through `cg.preflight`:
+  | Model | Preflight | Cell / key | Hash |
+  |---|---|---|---|
+  | `laguna-s-2-1` (low) | pass | `air-laguna-flash`, `_11`, wave 1 | e69f7ee7fb |
+  | `qwen3-coder-next` (no reasoning control) | pass | `air-qwencodernext-flash`, `_12`, wave 1 | 05f30ebe42 |
+  | `north-mini-code` (low) | pass | `air-northmini-flash`, `_13`, wave 2 | 6110b437d1 |
+  | `gpt-oss-120b` (low) | pass | `air-gptoss-flash`, `_14`, wave 2 | 33498baa5d |
+  | `muse-glimmer-30b` (low) | **FAIL**: 8 consecutive re-inspection tool calls (cat -A, hexdump, od, stat...), never answered | not run | n/a |
+
+  Wave 2 starts when the new-task gate finishes. Host load was about 9 on 10 cores
+  (emulated amd64), and oversubscribing raises timeout and flaky-test risk (see the go_chi
+  incident). For these models Air does not echo `x-obleth-reasoning-effort`, so only
+  "sent" is verifiable (proxy audit), not "served".
+- **2026-11-08 ~03:10, out-of-memory risk found by the gate.**
+  - **typst_task/task6554 gold_self fails on every feature.** `rustc` was SIGKILLed
+    (signal 9) while compiling the typst crate. Docker has 9.7 GiB for ALL containers;
+    usage was about 8.5 GiB, and two dspy agent containers alone held 5.8 + 2.7 GiB.
+    **Per rule 1, typst (4 pairs, indices 46-49) is excluded** unless a later re-gate at
+    low load passes. Base controls for typst also "passed" only because nothing compiled,
+    so they are uninformative.
+  - **Guard added:** `cg/parse_eval.classify` treats test output with OOM / environment-kill
+    signatures (rustc SIGKILL, `Killed`, exit 137, `MemoryError`, `bad_alloc`, ...) as
+    `infra_error` (`eval_oom`), which is retried, never scored as a coding failure. Tests:
+    `test_oom_killed_test_run_is_infra_not_failure`, plus a false-positive check.
+  - Running shards loaded the old classifier. They pick up the new one at their next
+    restart (the rep-0 to reps-1..2 boundary). `cg.aggregate` now re-scores EVERY ok row from
+    its raw `eval.json` with the current classifier. At 03:10, 0 of 19 recorded trials
+    were affected.
+  - Wave 2 (north-mini-code, gpt-oss-120b) is on hold. Memory, not CPU, is now the
+    binding limit.
+- **2026-11-08 ~03:20, gate on the new 12 tasks finished:** 174 controls, 14 violations,
+  all explained:
+  - typst/6554: 13 violations, OOM (above), so **excluded** (4 pairs).
+  - go_chi/56: 1 violation, transient (above), **kept**.
+
+  The other 10 new tasks are clean, and the 8 pilot tasks were clean (88/88).
+  **Eligible for analysis: 19/20 tasks, 46/50 pairs.**
+  Wave 2 is still held: Docker memory is at 8.6/9.7 GiB, although CPU load fell to about 5.
+- **2026-11-08 03:35-03:38, three simultaneous 3600 s timeouts** on
+  `dottxt_ai_outlines_task/task1655/f6-f7` no_note rep 0 (DeepSeek, laguna,
+  qwen3-coder-next). These are not task-systematic: GLM ran the same pair in 4-5 min, and
+  qwen3-coder-next's retry succeeded in 26 min. They coincided with peak host load
+  (about 13 on 10 cores, gate still running), and the trial logs show
+  `litellm.Timeout: Request timed out` on model calls. Handled by the retry policy (rule 2).
+- **2026-11-08 04:25, wave 2 started** (north-mini-code `_13`, gpt-oss-120b `_14`): gate
+  finished, load about 4, Docker memory about 0.4 GiB between trials. Both start with
+  the OOM guard loaded.
+- **2026-11-08 04:40, laguna-s-2-1: hung gateway requests.** Median call 5.6 s, but
+  individual requests hung for the full 900 s proxy timeout: 7 in attempt 0, 2 in
+  attempt 1 (502s). Each hang stalled an agent for 15 min, so the fast model hit the
+  3600 s trial ceiling twice on outlines/1655 f6-f7. This is a serving problem; laguna
+  does not do minutes-long reasoning.
+  - Fix: proxy upstream timeout is now configurable (`CG_PROXY_TIMEOUT`, a transport
+    setting not in the config hash). The laguna cell was restarted with 240 s, so hung
+    calls fail fast and the agent's client retries. DeepSeek keeps 900 s (its calls
+    legitimately take up to ~11 min).
+  - The in-flight attempt 2 had no row; its partial logs are in `cglogs_aborted/`. The old
+    log is `logs/flash50_laguna_s0_proxy900.log`.
+- **Missingness is model-dependent** (DeepSeek and laguna time out more on the heavy
+  outlines task). The final analysis must report missingness per model x task and compare
+  models on matched available trials, not on different trial sets.
+- **2026-11-08 ~05:15, the same hang pattern on qwen3-coder-next** (4 requests stuck at
+  900 s, 502s, on outlines/1655 f6-f7 note), so it is not laguna-specific. All three
+  remaining fast-model cells (qwen3-coder-next, north-mini-code, gpt-oss-120b) were
+  restarted with `CG_PROXY_TIMEOUT=240`. GLM and DeepSeek keep 900 s (legitimate calls
+  up to 222 s and 645 s observed). Stops used the new `scripts/stop_cell.sh <hash>`: it
+  kills leftover trial processes matched exactly by hash, removes only that cell's
+  containers, and moves in-flight attempt dirs (no attempt row) to `cglogs_aborted/`. Old
+  logs: `logs/flash50_*_s0_proxy900.log`.
+- **2026-11-08 ~06:30, outlines/1655 f6-f7 defeats every fast model** (laguna,
+  qwen3-coder-next, north-mini-code: repeated 240 s stuck calls, 12-13 per attempt).
+  - **Not prompt size:** median prompts 13-15K tokens there, versus up to 41K handled fine
+    on other pairs.
+  - **Most likely cause: runaway generation.** Feature 7 is a credit-card regex type, so a
+    call generates until cut off. Worker `max_tokens` is null (server default), so
+    nothing bounds a single call.
+  - No mid-run change: a per-call cap is an intervention setting (in the config hash).
+    These trials become missing per rule 2.
+  - **Recommendation for the next run:** set `model.max_tokens` (e.g. 8192) for workers,
+    so runaway calls are truncated and the agent continues instead of stalling.
+- **2026-11-08 10:40, user decision: "keep all 3".** DeepSeek keeps 3 reps (projected
+  about $220 for that cell alone; about $48 spent so far). The three slow small-model
+  cells (laguna, north-mini-code, qwen3-coder-next) continue unchanged: 1 shard, 3 reps.
+  They are bottlenecked on the heavy outlines tasks (30-60 min/trial). Missing so far: 1
+  DeepSeek trial and 1 laguna trial (3 timeouts each). The monitor lapsed 07:56-10:35,
+  so those were found by a status check, not alerted.

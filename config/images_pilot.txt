@@ -1,0 +1,10 @@
+# Task images for the Python pilot repos only (subset of config/images.txt).
+#   sbatch scripts/build_sif_job.sbatch config/images_pilot.txt
+dottxt_ai_outlines_task task1655
+dottxt_ai_outlines_task task1706
+pallets_click_task task2068
+pallets_click_task task2800
+pallets_click_task task2956
+pallets_jinja_task task1465
+pallets_jinja_task task1559
+pallets_jinja_task task1621

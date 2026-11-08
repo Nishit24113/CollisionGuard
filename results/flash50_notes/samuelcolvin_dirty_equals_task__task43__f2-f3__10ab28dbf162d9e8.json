@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read before coding):**\n\nAgent A: create `dirty_equals/_mac.py` with class `IsMac`. Agent B: create `dirty_equals/_email.py` with class `IsEmail`. Do NOT edit `_other.py` at all — this avoids conflicts there.\n\nShared file `dirty_equals/__init__.py`: both must add imports and `__all__` entries. To avoid conflicts, Agent A appends its import/`__all__` lines at the END of the file; Agent B inserts its import/`__all__` lines immediately BEFORE Agent A's block (i.e., second-to-last region). Keep each addition to exactly one import line + one `__all__` entry, additive only; never modify existing lines.\n\nNo shared signatures, defaults, or data structures change — each feature is self-contained. Symbol names are unique (`IsMac`, `IsEmail`); do not create helpers with generic names in shared modules. No ordering/state assumptions beyond the `__init__.py` regions above.",
+  "meta": {
+    "pair_id": "samuelcolvin_dirty_equals_task/task43/f2-f3",
+    "feat_a": 2,
+    "feat_b": 3,
+    "task_a_sha256": "aa7bfdbf0590c17798461e5d4f87745e00648eba92b9c7dfba2342c87b5a66d4",
+    "task_b_sha256": "75e3ca2ec8bd9d5b63d4a200c69cd49380b57c2c503f10e629ba8207832d4ae6",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1171,
+    "completion_tokens": 215,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:45:40"
+  }
+}

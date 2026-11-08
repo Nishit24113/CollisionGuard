@@ -1,0 +1,13 @@
+# FULL FLASH, cell A: GLM-5.3-Flash workers, mini-SWE-agent, raw merge, all 50 flash pairs.
+# Same worker / planner / note prompt as the stage-1 pilot (air_glm_mswe.yaml), so the
+# note cache is reused. Changes vs pilot, fixed BEFORE any full-flash outcome (2026-11-08):
+#   - all 50 pairs (pairs/repos null -> whole flash subset, in subset order)
+#   - reps 3 (run order: rep 0 for all pairs first, then reps 1-2)
+#   - trial_timeout_s 3600 (pilot: gateway responses up to 222 s caused a 40-min timeout)
+base: air_glm_mswe.yaml
+experiment:
+  id: air-glm-flash
+  repos: null
+  pairs: null
+  reps: 3
+  trial_timeout_s: 3600

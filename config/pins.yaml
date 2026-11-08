@@ -1,0 +1,20 @@
+# Pinned upstream identity. cg.provenance --check FAILS if the installed package
+# differs (override only for exploration: CG_ALLOW_UNPINNED=1, which is recorded).
+#
+# Hashes were computed from the PyPI wheel cooperbench-0.0.29-py3-none-any.whl
+# (sha256 0f8f9501a89cfc271b71f9001aeb32bd78db68062d133e999eff34d1d8f63fc9)
+# after applying scripts/patch_cooperbench.sh (patch set V2).
+cooperbench:
+  version: "0.0.29"
+  wheel_sha256: 0f8f9501a89cfc271b71f9001aeb32bd78db68062d133e999eff34d1d8f63fc9
+  patch_set: V2
+  files:                              # path relative to the cooperbench package dir
+    eval/sandbox.py:
+      pristine_sha256: cd69b9ce6fd04425a31e8e45ecb3eb8dbf379cef9c746107aecd0d92a5f438fc
+      patched_sha256: 0adee7b233a686d2cc313b0d15994051680fb1b11a8daacdffdc3c6cdca5514d
+    agents/mini_swe_agent_v2/config/coop.yaml:
+      patched_sha256: 1181efc79d9c65dc7e92f8a32efa4debae6d04f89c6ca774c0d36b4eff030f56
+
+# Dataset: there is no upstream content hash. On first use, cg.manifest fingerprints
+# every file it reads (feature.md / tests.patch / feature.patch) and refuses later
+# runs whose files differ. Record `cooperbench prepare` provenance in the setup log.

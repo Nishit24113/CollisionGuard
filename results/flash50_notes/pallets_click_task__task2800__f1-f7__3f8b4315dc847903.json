@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read first)**\n\nBoth agents touch `src/click/core.py` and `src/click/shell_completion.py`. To avoid merge conflicts:\n\n- **Agent A (completion file-close fix):** Owns ALL edits in `shell_completion.py`'s `_resolve_context` function — wrap context creation in `with` blocks. Do not add or change any Context parameters. In `core.py`, touch nothing.\n- **Agent B (nesting validation):** Owns ALL edits to the `Context` class in `core.py` (constructor param `validate_nesting=False`, child tracking, `close()`/`__exit__` logic, `_make_sub_context` inheritance). In `shell_completion.py`, add a NEW helper function at the END of the file (e.g., `_disable_validation_for_completion(ctx)`), and do NOT edit `_resolve_context` — Agent A owns it. Your helper must be additive; Agent A's `with`-based fix already ensures cleanup, so no ordering dependency.\n- **Shared assumption:** Agent B's validation must default to `False` and never raise during shell completion; Agent A must not modify Context signatures or add imports to `core.py`.\n- Use unique symbol names; no shared edits to imports.",
+  "meta": {
+    "pair_id": "pallets_click_task/task2800/f1-f7",
+    "feat_a": 1,
+    "feat_b": 7,
+    "task_a_sha256": "dfe8289f9ecf94afa48e111ac6d1e21f53f0d2abd4f722df001df6be37139eb4",
+    "task_b_sha256": "9bc12c7277204288a0b53518be01da13d6d2a1cfde2f46b1c1f28481b078d59b",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1274,
+    "completion_tokens": 262,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:42:06"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (both agents read before coding):** Both features touch `src/jinja2/ext.py`. To guarantee a clean merge: - **Agent A (context trans):** Edit ONLY inside the existing `_make_node`/`_parse_block` region of the existing `InternationalizationExtension` class. Do not add new top-level classes, imports, or module-level names. Keep all changes within existing methods; no signature changes to shared helpers. - **Agent B (ctrans):** Add your `ConditionalI18nExtension` class at the END of `ext.py`, after all existing code, plus the `conditional_i18n` alias. Do not modify `InternationalizationExtension` or any existing method. Use only existing imports already at the top of `ext.py`; if you need a new import, add it on a separate line at the bottom of the import block — Agent A must not touch imports. - Shared state: neither agent may reorder or edit existing module-level constants (`_make_new_gettext`, `_make_new_ngettext`, trimming regex). Agent B may reference them read-only. - Unique names: Agent B prefixes all new",
+  "meta": {
+    "pair_id": "pallets_jinja_task/task1559/f1-f8",
+    "feat_a": 1,
+    "feat_b": 8,
+    "task_a_sha256": "844afdf55897f374508dffba85475ccb00cb12e899417c94c7025ad5c5ed3472",
+    "task_b_sha256": "06078d3cc9290391f7aeb787d094599c4d5d3e3c26c3978aa5bbe1490136a1c3",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1536,
+    "completion_tokens": 270,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-07T23:20:39"
+  }
+}

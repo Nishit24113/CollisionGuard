@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (both agents read before coding):** Both features touch `src/jinja2/loaders.py`. To guarantee a clean merge, partition by class: - **Agent A (fallback_searchpath):** Only modify `FileSystemLoader` — its `__init__`, `get_source`, and `list_templates`. Add the new optional keyword parameter at the END of the signature (after any existing params). Do not touch any other loader class or shared imports. - **Agent B (path_transform):** Modify `DictLoader`, `FunctionLoader`, `PackageLoader`, `PrefixLoader`, `ChoiceLoader` only. For `FileSystemLoader`, do NOT edit it — instead add a small standalone helper function `apply_path_transform(loader, template)` near the top of the file (after imports) and document that FileSystemLoader integration is deferred to avoid conflicts. If a shared import is needed (e.g., `t.Callable`), Agent B owns adding it; Agent A must not edit the import block. Naming: Agent A uses `fallback_searchpath` only; Agent B uses `path_transform` and `apply_path_transform` only — no other new names. Ordering assumption: primary searchpath → fallback paths (A);",
+  "meta": {
+    "pair_id": "pallets_jinja_task/task1621/f1-f6",
+    "feat_a": 1,
+    "feat_b": 6,
+    "task_a_sha256": "578303e98bfe812e5bba11b994d9d96c081d759a0d0cab017d5d91e8e1c49426",
+    "task_b_sha256": "cf80caaea17a66323686ed2ca4cb4bac1762f381b28f36f3b520086d3afb0944",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1864,
+    "completion_tokens": 271,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-07T23:20:08"
+  }
+}

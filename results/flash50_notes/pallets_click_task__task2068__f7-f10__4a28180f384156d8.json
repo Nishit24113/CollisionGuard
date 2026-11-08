@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read before coding)** Both features touch `src/click/termui.py` and `src/click/_termui_impl.py`. To guarantee a clean merge: - **Agent A (escape_shell):** In `termui.py`, add your new optional parameter to `edit()`'s signature and pass it through. In `_termui_impl.py`, apply `shlex.quote()` escaping only inside the editor-launching function, in the argument-construction block. Add `import shlex` at the top of `_termui_impl.py` — you own that import; Agent B must not add imports there. - **Agent B (working_dir):** In `termui.py`, add your new optional parameter to `edit()`'s signature as the LAST keyword parameter (append after all existing params, including any Agent A adds — order params alphabetically among new ones: `escape_shell` before `working_dir`). In `_termui_impl.py`, only modify the process-spawn call site (add `cwd=` / directory handling), not the argument-construction block. - Use unique symbol/helper names prefixed with your feature (e.g., `_escape_*` vs `_resolve_*`). No shared state, no edits to existing lines beyond appending parameters. Both changes",
+  "meta": {
+    "pair_id": "pallets_click_task/task2068/f7-f10",
+    "feat_a": 7,
+    "feat_b": 10,
+    "task_a_sha256": "1b916bfeb8bc3c0b5f4b8db7e3b1149954cc228d5a4c9e6a049fba61a7c9e109",
+    "task_b_sha256": "dbc931039f8a439a3a14aa1f505909020c907c35e26d39e833a8d025dc1455b9",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 968,
+    "completion_tokens": 271,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:41:55"
+  }
+}

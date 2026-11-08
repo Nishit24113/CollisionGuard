@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read before coding):**\n\nBoth features are independent; avoid conflicts by working in separate files.\n\n- **Agent A (credit_card):** Create `outlines/types/credit_card.py` defining `credit_card` (subclass `Regex` from `outlines.types.dsl`). Do NOT edit `outlines/types/__init__.py`.\n- **Agent B (hash_sha256):** Create `outlines/types/hash_sha256.py` defining `hash_sha256` (subclass `Regex`). Do NOT edit `outlines/types/__init__.py`.\n- **Shared file `outlines/types/__init__.py`:** Agent A owns the ONLY edit: append two import lines at the end of the file (`from outlines.types.credit_card import credit_card` and `from outlines.types.hash_sha256 import hash_sha256`) plus add both names to `__all__`. Agent B must not touch this file.\n- Use exactly these symbol names; no other new shared names. No changes to `dsl.py`, signatures, or existing exports. No ordering/state assumptions beyond append-only edits.",
+  "meta": {
+    "pair_id": "dottxt_ai_outlines_task/task1655/f7-f10",
+    "feat_a": 7,
+    "feat_b": 10,
+    "task_a_sha256": "280889750d37dacea0ea0af84cc827a010966f70792c8c60e31211ae8a934c04",
+    "task_b_sha256": "b067b2f38f310019700f840c5e7a7d0d604a6a2385135f5ec782b2c6bfe45ba3",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1546,
+    "completion_tokens": 223,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:42:34"
+  }
+}

@@ -1,0 +1,10 @@
+# FULL FLASH, extra cell: north-mini-code workers (both roles), mini-SWE-agent, raw merge, all 50 pairs, 3 reps.
+# Identical to air_glm_flash.yaml (same fixed GLM planner -> same note text) except the worker.
+# Added 2026-11-08 at the user's request for faster/smaller models; passed cg.preflight
+# (experiments/preflight/north-mini-code.json). Not evaluated in the CooperBench paper.
+base: air_glm_flash.yaml
+model:
+  name: north-mini-code
+  reasoning_effort: low
+experiment:
+  id: air-northmini-flash

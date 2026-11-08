@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (both agents read before starting):**\n\nBoth features touch `src/jinja2/loaders.py`. To avoid merge conflicts:\n\n- **Agent A (path normalization):** Only edit inside `FileSystemLoader.get_source()` and `PackageLoader.get_source()`, at the very top of each method (insert `normpath` before `split_template_path`). Do not touch `__init__`, class attributes, or imports.\n- **Agent B (cache invalidation):** Only edit `FileSystemLoader.__init__` (add optional `auto_reload=True` keyword param — you own this signature change), add new attributes/methods (`_environments`, `_on_template_changed`, plus any monitoring helpers) at the **bottom of the FileSystemLoader class**, after `get_source`. Do not modify `get_source` or `PackageLoader`. Add any new imports (e.g., `weakref`) yourself.\n- **Agent A:** do not add imports; use existing `os` import.\n- Unique names for all new symbols; no shared state edits. Agent B's monitoring must not depend on path normalization.",
+  "meta": {
+    "pair_id": "pallets_jinja_task/task1621/f2-f9",
+    "feat_a": 2,
+    "feat_b": 9,
+    "task_a_sha256": "d84cbd0c73bf6ed602bd7057a5faadba434a3a6303a110665ba9b43cef0a805b",
+    "task_b_sha256": "c2cf305357f0eae3ae3f6afc1a0eed03ee1b7299dd5d529ff801808b96a5df8c",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1542,
+    "completion_tokens": 227,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:46:25"
+  }
+}

@@ -8,10 +8,10 @@ Two LLM coding agents can each complete their assigned task yet produce changes 
 **Benefit (treatment effect):** `benefit(pair) = P(success | note) − P(success | no note)`, estimated with a per-condition (T-learner) model over text features of the two tasks.
 
 ## Data
-[CooperBench](https://github.com/cooperbench/CooperBench) (Khatua et al., 2026; arXiv:2601.13295; MIT): 652 collaborative task pairs across 12 repositories / 4 languages, each with task descriptions, a base repository image, and hidden feature test suites. We use the `lite` (100-pair) and `flash` (50-pair) subsets. A "pair" = two features of one task; success = both agents' patches merge (naive `git merge`) **and** both hidden test suites pass.
+[CooperBench](https://github.com/cooperbench/CooperBench) (Khatua et al., 2026; arXiv:2601.13295; MIT): 652 collaborative task pairs across 12 repositories / 4 languages, each with task descriptions, a base repository image, and hidden feature test suites. We use the `lite` (100-pair) and `flash` (50-pair) subsets. A "pair" = two features of one task; success = both agents' patches apply, merge cleanly under a raw (naive) `git merge`, **and** both hidden test suites pass on the merged tree (see `cg/parse_eval.py`; upstream `both_passed` is not used as the label).
 
 ## Method
-- Two `Qwen2.5-Coder-7B-Instruct` agents (one per feature) run independently (CooperBench `coop` setting, **no inter-agent messaging**), served by vLLM.
+- Two coding agents (one per feature, same model) run independently (CooperBench `coop` setting, **no inter-agent messaging**). Primary inference: ASU Air (e.g. `glm-5-3-flash`, `deepseek-v4-1-flash`); local reference: Qwen2.5-Coder-32B on Gaudi.
 - **no-note** vs **note** condition: in the note condition a single shared coordination note (≤150 words, generated from the two task descriptions) is prepended to each agent's task.
 - Each pair × condition × 3 reps. Outcome recorded per trial (success / merge status / per-feature tests / cost).
 - Features: frozen MiniLM embeddings of the two task descriptions + similarity/overlap features → regularized per-condition classifiers → benefit estimate → benefit-vs-risk selection under a 25% note budget.
@@ -36,14 +36,19 @@ RUN_ON_SOL.md      step-by-step run guide for an HPC cluster (SLURM + Apptainer)
 ```
 
 ## Running
-Designed for an HPC cluster (SLURM + Apptainer; no Docker daemon). Full steps in **[RUN_ON_SOL.md](RUN_ON_SOL.md)**. In short:
+Designed for ASU Sol: Slurm + Apptainer task containers, with inference on **ASU Air**
+(no GPU needed). An optional Gaudi profile serves Qwen2.5-Coder-32B locally. Full steps
+are in **[docs/SOL_RUNBOOK.md](docs/SOL_RUNBOOK.md)**. The plan and its implementation
+status are in [docs/PLAN_baselines_first.md](docs/PLAN_baselines_first.md). In short:
 ```bash
-pip install cooperbench && pip install -r requirements.txt   # + vllm on a GPU node
-cooperbench prepare                                          # download the benchmark
-bash scripts/build_sif_job.sbatch config/images.txt         # build task images (.sif)
-sbatch scripts/run_sol_a100.sbatch                          # serve model + run pairs (fill the TODO account/email first)
-python -m cg.aggregate runs/                                # summarize results
+bash scripts/sol_setup.sh                                         # env, pinned cooperbench + patch V2, dataset, tests
+sbatch scripts/build_sif_job.sbatch config/images_pilot.txt      # task images
+MODE=controls sbatch scripts/run_eval_cpu.sbatch                  # evaluator gate (no model) - must PASS
+export OPENAI_API_KEY=...                                         # Air key, shell only
+CG_CONFIG=config/air_glm_mswe.yaml CG_LIMIT=2 sbatch scripts/run_sol_api.sbatch
+python -m cg.report experiments/air-glm-mswe__*/
 ```
+Model-free tests: `python -m pytest -q tests`.
 
 ## Evaluation
 Primary: held-out integration success at a fixed note budget (10/25/50%), benefit-based vs highest-risk vs random vs coordinate-all vs an observed-effect oracle. Also: Qini coefficient, Brier/ECE of the risk estimates, individual-task-completion guardrail, and token/time cost. Confidence intervals by bootstrap over repository families.

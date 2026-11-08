@@ -7,6 +7,7 @@ measurements the predictors (Krish) and analysis (Jash) consume downstream.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
 from typing import Optional
@@ -51,9 +52,17 @@ class AgentPatch:
 
 # ---- outputs ----------------------------------------------------------------
 
+TRIAL_STATUS_OK = "ok"                    # evaluator produced a usable outcome
+TRIAL_STATUS_INFRA = "infra_error"        # no usable outcome (timeout / no eval.json / eval error)
+
+
 @dataclass
 class TrialResult:
-    """One (pair, condition, rep) outcome. Appended as one JSONL line."""
+    """One (pair, condition, rep) outcome. Appended as one JSONL line.
+
+    Convention: ``None`` means NOT MEASURED. Never read a None as 0/False. (Legacy
+    flash_v3 rows predate this and carry 0/False defaults for unmeasured fields.)
+    """
     pair_id: str
     repo: str
     condition: str            # "no_note" | "note"
@@ -61,22 +70,32 @@ class TrialResult:
     seed: int
     note: Optional[str] = None       # the coordination note used (note condition)
     model: str = ""                  # served model id, e.g. Qwen/Qwen2.5-Coder-32B-Instruct
-    engine: str = ""                 # inference engine: vllm_cuda | vllm_gaudi
+    engine: str = ""                 # inference engine: vllm_cuda | vllm_gaudi | api
 
-    # --- primary outcome (the label S the proposal defines) ---
-    success: bool = False            # merged cleanly AND both test suites pass
-    merged_clean: bool = False       # patches combined under the fixed Git procedure
-    textual_conflict: bool = False   # raw git merge reported a conflict
+    # --- identity / provenance (resume + aggregate key on these) ---
+    experiment_id: str = ""          # human name from config (experiment.id)
+    config_hash: str = ""            # hash of everything that defines the intervention + eval
+    attempt: int = 0                 # which attempt produced this row (0-based)
+    status: str = TRIAL_STATUS_OK    # ok | infra_error
+    merge_mode: str = ""             # raw | union  (evaluation variant)
+
+    # --- primary outcome ---
+    # success = both patches applied AND clean merge under merge_mode AND both
+    # hidden suites pass on the merged tree AND no evaluator error.
+    # (Under merge_mode=raw that means a clean NAIVE merge — see parse_eval.)
+    success: Optional[bool] = None
+    merged_clean: Optional[bool] = None       # clean under merge_mode
+    textual_conflict: Optional[bool] = None   # the RAW (naive) merge conflicted
 
     # --- component outcomes (recorded separately per the proposal) ---
-    tests_a_pass: bool = False
-    tests_b_pass: bool = False
-    individual_a_complete: bool = False   # A's feature passes in A's own worktree
-    individual_b_complete: bool = False
+    tests_a_pass: Optional[bool] = None       # on the merged tree
+    tests_b_pass: Optional[bool] = None
+    individual_a_complete: Optional[bool] = None   # A's own patch passes A's suite alone (cg.standalone)
+    individual_b_complete: Optional[bool] = None
 
-    # --- cost (for the token/time columns in Evaluation) ---
-    prompt_tokens: int = 0
-    completion_tokens: int = 0
+    # --- cost ---
+    prompt_tokens: Optional[int] = None
+    completion_tokens: Optional[int] = None
     wall_time_s: float = 0.0
 
     timestamp: str = ""              # stamped by the runner (ISO 8601)
@@ -84,16 +103,29 @@ class TrialResult:
     extra: dict = field(default_factory=dict)
 
 
-def append_jsonl(path: str | Path, row: TrialResult) -> None:
+def append_jsonl(path: str | Path, row: "TrialResult | dict") -> None:
+    """Append one row. A single write() of one line + flush + fsync, so a kill
+    mid-run leaves at most a truncated LAST line (read_jsonl skips it)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    data = row if isinstance(row, dict) else asdict(row)
     with path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(asdict(row), ensure_ascii=False) + "\n")
+        f.write(json.dumps(data, ensure_ascii=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
 
 
 def read_jsonl(path: str | Path) -> list[dict]:
     path = Path(path)
     if not path.exists():
         return []
+    rows = []
     with path.open(encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+        for line in f:
+            if not line.strip():
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:      # truncated last line from a killed job
+                continue
+    return rows

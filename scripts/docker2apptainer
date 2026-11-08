@@ -19,6 +19,7 @@ import sys
 
 SIF_DIR = os.environ.get("CG_SIF_DIR", os.path.expandvars("/scratch/$USER/collisionguard/sif"))
 GITCONFIG = os.path.join(SIF_DIR, "cg_gitconfig")        # bound in as the container's global git config
+ARGV_SCRIPT_LIMIT = 32 * 1024                            # see cg/apptainer_backend.py
 
 
 def _ensure_gitconfig() -> None:
@@ -48,7 +49,11 @@ def main() -> int:
     sub = a[0]
 
     if sub == "run":
-        name = a[a.index("--name") + 1]
+        # Prefix the instance name with the job/trial prefix so cleanup can stop ONLY
+        # our instances. The printed name becomes the container id the agent uses.
+        prefix = os.environ.get("CG_INSTANCE_PREFIX") or f"cg{os.environ.get('SLURM_JOB_ID', 'local')}"
+        name = f"{prefix}-agent-{a[a.index('--name') + 1]}"
+        name = "".join(ch if (ch.isalnum() or ch in "-_.") else "-" for ch in name)[:120]
         image = a[a.index("-c") - 1]                      # IMAGE sits right before `-c "sleep 2h"`
         art = artifact_for(image)
         if not os.path.exists(art):
@@ -93,6 +98,20 @@ def main() -> int:
                "--env", "DEBIAN_FRONTEND=noninteractive"]
         for e in envs:
             cmd += ["--env", e]
+        # A long agent command (e.g. a big heredoc) passed as one argv element can hit
+        # MAX_ARG_STRLEN (128 KiB) -> "Argument list too long". Stage it via stdin.
+        if len(rest) >= 3 and rest[0] == "bash" and rest[-2] in ("-c", "-lc") \
+                and len(rest[-1].encode()) > ARGV_SCRIPT_LIMIT:
+            path = f"/tmp/cg_cmd_{os.getpid()}.sh"
+            stage = ["apptainer", "exec", f"instance://{cid}", "bash", "-c", f"cat > {path}"]
+            s = subprocess.run(stage, input=rest[-1].encode())
+            if s.returncode != 0:
+                return s.returncode
+            login = ["-l"] if rest[-2] == "-lc" else []
+            rc = subprocess.run(cmd + [f"instance://{cid}", "bash", *login, path]).returncode
+            subprocess.run(["apptainer", "exec", f"instance://{cid}", "rm", "-f", path],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return rc
         cmd += [f"instance://{cid}", *rest]
         # Inherit stdout/stderr (CooperBench already merges them with stderr=STDOUT and
         # captures via PIPE). apptainer exec returns the in-container command's exit code.

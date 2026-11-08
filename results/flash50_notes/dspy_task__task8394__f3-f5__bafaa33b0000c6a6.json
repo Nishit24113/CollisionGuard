@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (both agents read before coding):** Both features touch `dspy/clients/cache.py` and `dspy/clients/__init__.py`. To merge cleanly: - **Agent A (TTL):** Owns the `Cache.__init__` and `configure_cache()` signatures. Add only optional params (`ttl=None`) at the END of each signature. Owns the `Cache.put()` disk-write path and `Cache.get()` miss path. Add `set_ttl` to `__all__` in `dspy/clients/__init__.py`. - **Agent B (compression):** Do NOT edit existing signatures or `__all__`; instead add a NEW module-level helper (e.g., `_encode_value`/`_decode_value` functions and a `set_compression` function) in a clearly separated section at the bottom of `cache.py`. Add `set_compression` to `__all__` on a separate line at the end of the list. Compression encode/decode hooks go inside `Cache.put()`/`Cache.get()` hit path only — wrap around Agent A's logic without reordering it. - **Ordering assumption:** In `put()`, Agent A's disk write happens after B's encoding; in `get()`, B's decoding happens after A's disk read. Do not touch each other's lines. - All new symbols",
+  "meta": {
+    "pair_id": "dspy_task/task8394/f3-f5",
+    "feat_a": 3,
+    "feat_b": 5,
+    "task_a_sha256": "8a5aecae33f31adb4f06a8cc9bfe109fa44fac4a9795a60602536139f84cf0e5",
+    "task_b_sha256": "ade861fd0d1968bbda88b97504281a5eadd17f9a753e770ce64cb28440ceb88f",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1784,
+    "completion_tokens": 301,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:44:14"
+  }
+}

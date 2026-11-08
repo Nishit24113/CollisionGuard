@@ -26,3 +26,10 @@ desktop.ini
 # Gaudi: the generated per-run config is local; the sbatch itself is shared (scrubbed)
 config/gaudi.yaml
 runs/gaudi_*.jsonl
+
+# baselines-first layout (large / per-run; small records are backed up by the launchers)
+experiments/
+notes_v2/
+runtime/
+tmp/
+.pytest_cache/

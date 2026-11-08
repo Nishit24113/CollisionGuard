@@ -1,0 +1,37 @@
+# Cell A: ASU Air GLM-5.3 Flash workers + mini-SWE-agent harness.
+# Run with scripts/run_sol_api.sbatch (CPU + Apptainer; inference on Air).
+base: default.yaml
+
+model:
+  name: glm-5-3-flash                    # EXACT gateway id (no Auto routing)
+  provider: air
+  harness: mini_swe_agent_v2
+  api_base: https://openai.rc.asu.edu/v1
+  agent_config: config/agent_air.yaml
+  reasoning_effort: low                  # GLM Flash thinking cannot be disabled; pin "low"
+  extra_headers:
+    x-obleth-boons: "off"                # disable gateway add-ons (verify in proxy log)
+
+planner:                                 # FIXED planner for every Air cell -> same note text
+  name: glm-5-3-flash
+  api_base: https://openai.rc.asu.edu/v1
+  reasoning_effort: low
+  max_tokens: 4096
+  extra_headers:
+    x-obleth-boons: "off"
+
+experiment:
+  id: air-glm-mswe
+  repos: [pallets_jinja_task, pallets_click_task, dottxt_ai_outlines_task]   # Python first
+  # Predeclared 2026-11-07, BEFORE any Air outcome: 8 development pairs spread over the
+  # 3 repos / 7 tasks. Stage 1 = first 2 (CG_LIMIT=2), stage 2 = all 8.
+  pairs:
+    - pallets_jinja_task/task1621/f1-f6
+    - pallets_click_task/task2068/f1-f6
+    - dottxt_ai_outlines_task/task1655/f6-f7
+    - pallets_jinja_task/task1559/f1-f8
+    - pallets_click_task/task2800/f1-f3
+    - dottxt_ai_outlines_task/task1706/f4-f6
+    - pallets_jinja_task/task1465/f2-f3
+    - pallets_click_task/task2956/f1-f8
+  reps: 1                                # pilot; raise after the pilot gate

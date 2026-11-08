@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read before coding)**\n\nBoth features modify `src/PIL/Image.py` and `Tests/test_image.py`. To avoid merge conflicts:\n\n- **Agent A (preserve_readonly):** Owns the `save()` signature change. Add `preserve_readonly=False` as a new keyword-only parameter at the END of `save()`'s parameter list, after any existing params. Implement the `_ensure_mutable()`/`load()` branch at the TOP of `save()`'s body. Add tests in `Tests/test_image.py` in a NEW test class named `TestPreserveReadonly` appended at end of file.\n\n- **Agent B (dry_run):** Do NOT edit `save()`'s signature or its top-of-body logic. Instead, implement `dry_run` by adding a NEW private helper method `_save_dry_run(self, fp, format, params)` on `Image`, and document that it composes with `save()` later. Add tests in a NEW class `TestDryRunSave` appended after Agent A's class.\n\n- No shared imports or defaults change. Use unique symbol names (`preserve_readonly`, `_save_dry_run`). Do not reorder existing parameters or edit existing lines.",
+  "meta": {
+    "pair_id": "pillow_task/task25/f2-f3",
+    "feat_a": 2,
+    "feat_b": 3,
+    "task_a_sha256": "922d8cd545d5cdeb08e6b95f6d8f6d6f20568258633994bdb53921b251dafebc",
+    "task_b_sha256": "874b5f44d37126a8ce4d4e70bc717dafcdecb368e78cd0b3e1fb02533a09763e",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1044,
+    "completion_tokens": 254,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:49:23"
+  }
+}
