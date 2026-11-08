@@ -28,7 +28,7 @@ model.
 
 ## 1. Get the code
 ```bash
-git clone <repo-url> CollisionGuard        # or: cd CollisionGuard && git fetch origin
+git clone https://github.com/Nishit24113/CollisionGuard.git   # or, if you already have it: cd CollisionGuard && git fetch origin
 cd CollisionGuard
 git checkout rhythm/baselines
 git log -1 --oneline                        # tell Rhythm this commit id when you start

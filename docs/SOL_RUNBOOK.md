@@ -25,7 +25,7 @@ The repo must live at `/scratch/$USER/collisionguard`, because configs assume th
 ```bash
 ssh $USER@sol.asu.edu                # off campus: Cisco VPN + Duo first
 cd /scratch/$USER
-git clone -b rhythm/baselines <repo-url> collisionguard
+git clone -b rhythm/baselines https://github.com/Nishit24113/CollisionGuard.git collisionguard
 # or, from your laptop:
 #   rsync -avP --exclude env --exclude dataset --exclude sif ./ <asurite>@sol.asu.edu:/scratch/<asurite>/collisionguard/
 ```
