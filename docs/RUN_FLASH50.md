@@ -252,3 +252,9 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   LOO [+5.7, +9.8]. Pairs improved 10, worse 4, tied 32. The reruns did not change the estimate.
   Runs resumed 2026-11-08 ~22:32 on new keys (VOYAGER_API_KEY_N01..N10). The user reports the
   21:56 block was caused by a system update. Since the resume: no auth errors.
+- **2026-11-09 01:10: laguna-s-2-1 and qwen3-coder-next stopped (user decision: finish
+  DeepSeek only).** After the resume, each had made only about 3 attempts in 2.5 h, almost all
+  ending on trial_timeout. They had 7 and 5 valid trials (laguna and qwen3-coder-next
+  respectively), and their data is kept. They are reported as too slow to complete under
+  this harness and are not counted as note results. In-flight attempts were moved to
+  `cglogs_aborted/`. DeepSeek continues on its 4 shards.
