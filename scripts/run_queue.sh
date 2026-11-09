@@ -15,6 +15,9 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 QUEUE=(${CG_QUEUE:-mimo-v2-6-flash qwen36-35b-a3b glm-5-3 gemma4-31b-it qwen38-27b granite41-30b})
 MAX_H=${CG_QUEUE_MAX_H:-10}
+KEYS=(${CG_QUEUE_KEYS:-VOYAGER_API_KEY_N01 VOYAGER_API_KEY_N02 VOYAGER_API_KEY_N03 VOYAGER_API_KEY_N04 VOYAGER_API_KEY_N05 VOYAGER_API_KEY_N06 VOYAGER_API_KEY_N07 VOYAGER_API_KEY_N08})
+NSH=${#KEYS[@]}                       # one shard per key
+NOWAIT=${CG_QUEUE_NOWAIT_FIRST:-0}    # 1 = start the first model without waiting for idle
 SMOKE_PAIRS='[pallets_jinja_task/task1559/f1-f8, pallets_click_task/task2068/f1-f6, pillow_task/task25/f1-f5, openai_tiktoken_task/task0/f2-f9]'
 export CG_SKIP_REPOS=typst_task
 log() { echo ">> [queue] $* $(date)"; }
@@ -53,7 +56,7 @@ wait_idle() {
 launch() {  # cfg nsh logprefix [smoke] -> PIDS
   PIDS=()
   for ((i=0; i<$2; i++)); do
-    k=$(printf "VOYAGER_API_KEY_N%02d" $((i+1)))
+    k=${KEYS[$i]}
     if [ "${4:-}" = smoke ]; then   # one pass, 1 rep (run_flash50 would add reps 1-2)
       CG_CONFIG=$1 CG_SHARD=$i CG_NUM_SHARDS=$2 CG_KEY_LABEL=$k CG_REPS=1 PYTHONUNBUFFERED=1 \
         bash scripts/run_local.sh > logs/$3_s$i.log 2>&1 < /dev/null &
@@ -94,7 +97,7 @@ fi
 
 for m in "${QUEUE[@]}"; do
   s=$(slug "$m"); write_cfg "$m" "$s"
-  log "waiting for idle machine before $m"; wait_idle
+  if [ "$NOWAIT" = 1 ]; then NOWAIT=0; log "starting $m without waiting (user request)"; else log "waiting for idle machine before $m"; wait_idle; fi
   # ---- smoke ----
   log "$m SMOKE start"
   launch config/air_${s}_smoke.yaml 4 q_${s}_smoke smoke; wait "${PIDS[@]}"
@@ -102,8 +105,8 @@ for m in "${QUEUE[@]}"; do
   log "$m SMOKE result: valid=$ok/8 nonempty_patches=$ne/$ag"
   if [ "$ok" -lt 6 ] || [ "$ne" -lt 12 ]; then log "$m SKIPPED (failed smoke gate)"; continue; fi
   # ---- full ----
-  log "$m FULL start (8 shards, max ${MAX_H}h)"
-  launch config/air_${s}_flash.yaml 8 q_${s}_flash; t0=$(date +%s); why=complete
+  log "$m FULL start ($NSH shards: ${KEYS[*]}; max ${MAX_H}h)"
+  launch config/air_${s}_flash.yaml $NSH q_${s}_flash; t0=$(date +%s); why=complete
   while any_alive || pgrep -f "cg.run_experiment --config config/air_${s}_flash.yaml" >/dev/null; do
     sleep 300; el=$(( ($(date +%s)-t0)/3600 ))
     fd=$(ls -d experiments/air-${s}-flash__* 2>/dev/null | head -1)

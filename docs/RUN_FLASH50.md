@@ -291,3 +291,9 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
     reported as a partial cell with its missing rate.
   - Each cell's tables are written to `results/<slug>_flash_final_tables.md`
     (`scripts/cell_tables.py`). Progress: `logs/queue.log`.
+- **2026-11-09 13:58: mimo-v2-6-flash started alongside DeepSeek's last shard (user request).**
+  DeepSeek has 2 trials left (pillow 290 f4-f5, note reps 1-2) on key N04. The queue was
+  restarted with `CG_QUEUE_NOWAIT_FIRST=1` and 9 keys (N01-N03, N05-N10): the smoke test
+  uses the first 4, the full run uses 9 shards. Later models still wait for an idle machine.
+  `scripts/run_queue.sh` now takes `CG_QUEUE_KEYS` (one shard per key) and
+  `CG_QUEUE_NOWAIT_FIRST`. Old queue log: `logs/queue_wait1.log`.
