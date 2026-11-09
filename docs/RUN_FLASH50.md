@@ -174,3 +174,27 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   now tries preflight up to 3 times per role. A real failure (dead key, missing model, no
   tool calls) still fails all 3, and every try's JSON is kept. The shard was restarted:
   rep-0 trials are skipped, reps 1-2 run. Old log: `logs/flash50_deepseek4_s0_rep0done.log`.
+- **2026-11-08 17:20, gpt-oss-120b and north-mini-code mostly produce no submission:
+  harness-protocol incompatibility, not a coding outcome.**
+  - gpt-oss: 153/154 agent patches empty (126 `LimitsExceeded` at 100 steps). Its
+    trajectories show real edits: it first tries `apply_patch` (OpenAI Codex patch tool,
+    absent here), then falls back to `echo ... >> file`, then ends with `echo DONE` /
+    `echo hi`. mini-SWE-agent only collects a patch on the exact sentinel
+    `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` plus its submission procedure, so the
+    edits are never submitted.
+  - north-mini-code: 21/26 empty, the same pattern.
+  - Consequence: these cells measure submit-protocol compliance under mini-SWE-agent, not
+    coordination. Their 0% success is not evidence about the note. Report them separately
+    as "harness-incompatible", and do not pool them with GLM/DeepSeek in the note-effect
+    analysis. A harness that collects `git diff` regardless of the sentinel (e.g. the
+    planned OpenCode adapter) would be needed to evaluate them fairly.
+- **2026-11-08 19:45, gpt-oss-120b and north-mini-code stopped (user decision).** Both were
+  harness-incompatible: they rarely issue mini-SWE-agent's submission command, so patches
+  are empty (gpt-oss 153/154 worker runs). They cannot inform the note comparison.
+  Recorded data is kept and reported separately in the harness-compatibility table:
+  - gpt-oss: rep 0 complete, 92 eligible trials;
+  - north-mini-code: 17 eligible trials.
+
+  In-flight attempts were moved to `cglogs_aborted/` (`scripts/stop_cell.sh`). Remaining
+  cells: GLM (2 shards), DeepSeek (4), laguna (1), qwen3-coder-next (1). Spend at stop:
+  gpt-oss $0.88, north-mini-code $0.55.
