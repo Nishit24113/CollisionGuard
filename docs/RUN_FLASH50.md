@@ -297,3 +297,16 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   uses the first 4, the full run uses 9 shards. Later models still wait for an idle machine.
   `scripts/run_queue.sh` now takes `CG_QUEUE_KEYS` (one shard per key) and
   `CG_QUEUE_NOWAIT_FIRST`. Old queue log: `logs/queue_wait1.log`.
+- **2026-11-09 16:10: per-trial time limit removed for the queued models (user decision).**
+  The full-run configs of mimo-v2-6-flash, qwen36-35b-a3b, glm-5-3, gemma4-31b-it,
+  qwen38-27b and granite41-30b now set `trial_timeout_s: 0`, meaning no wall-time limit
+  (`run_owned` waits indefinitely). The change was made before any of their full runs
+  started, so each cell is internally consistent; the limit is part of the config hash.
+  Trials are still bounded by `step_limit` 100 and the proxy's per-request timeout (900 s).
+  NOT changed:
+  - GLM-flash and DeepSeek-flash, whose cells ran with 3600 s. DeepSeek's last trial
+    (pillow 290 f4-f5, note rep 2) stays at 3600 s, like its other 275 trials.
+  - The mimo smoke cell, which was already running.
+  Consequence for the report: missing rates are NOT comparable between the 3600 s cells
+  (GLM, DeepSeek, laguna, qwen3-coder-next) and the no-limit cells. Report the limit next
+  to each cell's missing rate.

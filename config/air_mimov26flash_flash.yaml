@@ -8,3 +8,6 @@ model:
   reasoning_effort: null
 experiment:
   id: air-mimov26flash-flash
+  # No per-trial wall-time limit (user decision 2026-11-09, set before this cell's full run).
+  # Trials are still bounded by step_limit 100 and the proxy's per-request timeout.
+  trial_timeout_s: 0
