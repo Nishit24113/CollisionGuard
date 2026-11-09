@@ -240,3 +240,8 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   - **Teammate runs (N/J/K) should NOT start until RC confirms acceptable usage.** The team
     plans currently say 2 shards x 1 key each from a pool of 10-15 keys, which is the same
     pattern.
+- **2026-11-08, auto-stop on blocked keys.** `cg/run_experiment.py` now ends a shard (exit
+  5) as soon as a trial fails with "Key is blocked" / `AuthenticationError`, instead of
+  retrying. Policy for resuming: fixed key-per-run assignment, 2 keys, about 4 concurrent
+  requests. **No key rotation or automatic failover to other keys** (that would circumvent
+  provider controls). Scale beyond this only if ASU Research Computing explicitly allows it.

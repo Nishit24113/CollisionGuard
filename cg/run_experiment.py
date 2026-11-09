@@ -27,6 +27,7 @@ import datetime as _dt
 import hashlib
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -374,6 +375,12 @@ def main() -> None:
                               f"applied={row.extra.get('apply_status')}")
                         break
                     print(f"    -> infra: {row.error} (attempt {attempts[k]}/{max_attempts})")
+                    if row.error and re.search(r"Key is blocked|AuthenticationError|auth_error", row.error, re.I):
+                        # A blocked/invalid key: retrying only burns attempts and (before the
+                        # provider_failure fix) produced fake coding failures. Stop the shard.
+                        print("!! KEY BLOCKED / AUTH FAILURE: stopping this shard. "
+                              "Do not retry with other keys until the cause is cleared.")
+                        raise SystemExit(5)
                     if attempts[k] >= max_attempts:
                         append_jsonl(out, row)     # final infra_error row; counted as MISSING
                         final.add(k)
