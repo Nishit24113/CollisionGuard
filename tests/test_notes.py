@@ -75,3 +75,26 @@ def test_too_short_note_fails(dataset, tmp_path, ref):
     with pytest.raises(NoteGenError):
         get_or_make_note(ref, dataset, tmp_path, FakePlanner(["ok"] * 3), prompt_version="v3",
                          retries=2, sleep=lambda s: None)
+
+
+def test_concurrent_generation_first_writer_wins(dataset, tmp_path, ref):
+    # two jobs both miss the cache and generate different notes for the same key
+    import json
+    from cg import notes as N
+    other = GOOD + " Agent B appends only."
+    class Racer(FakePlanner):
+        def complete(self, prompt, seed, max_tokens=None):
+            c = super().complete(prompt, seed, max_tokens)
+            # simulate the other job finishing first, while we were waiting on the API
+            key = getattr(self, "_key_path", None)
+            if key:
+                key.write_text(json.dumps({"note": other, "meta": {"winner": True}}))
+            return c
+    pl = Racer([GOOD])
+    first = get_or_make_note(ref, dataset, tmp_path / "probe", FakePlanner([GOOD]), prompt_version="v3")
+    pl._key_path = N.note_path(tmp_path / "notes", ref, first.key)
+    pl._key_path.parent.mkdir(parents=True, exist_ok=True)
+    rec = get_or_make_note(ref, dataset, tmp_path / "notes", pl, prompt_version="v3")
+    assert rec.note == other                        # used the cached winner, not its own text
+    assert json.loads(pl._key_path.read_text())["note"] == other
+    assert not list((tmp_path / "notes").glob("*.tmp*"))

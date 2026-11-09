@@ -75,6 +75,23 @@ def _atomic_write_json(p: Path, data: dict) -> None:
     os.replace(tmp, p)
 
 
+def _write_if_absent(p: Path, data: dict) -> dict:
+    """Atomically create p with data unless it already exists; return the stored content."""
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + f".tmp{os.getpid()}")
+    with tmp.open("w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    try:
+        os.link(tmp, p)                     # atomic, fails if p exists
+        return data
+    except FileExistsError:
+        return json.loads(p.read_text(encoding="utf-8"))
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def validate_note(text: str) -> Optional[str]:
     """Return a problem string, or None if the note is usable."""
     if not text or not text.strip():
@@ -125,8 +142,10 @@ def get_or_make_note(ref: PairRef, dataset_root: str | Path, notes_dir: str | Pa
                 "reasoning_tokens": c.reasoning_tokens,
                 "attempts": attempt + 1, "errors": errors,
                 "created_at": _dt.datetime.now().isoformat(timespec="seconds")}
-        _atomic_write_json(p, {"note": note, "meta": meta})
-        return NoteRecord(ref.pair_id, note, key, meta)
+        # first writer wins: if a concurrent job cached this key while we were generating,
+        # use ITS note so every trial of this pair sees the same text
+        d = _write_if_absent(p, {"note": note, "meta": meta})
+        return NoteRecord(ref.pair_id, d["note"], key, d["meta"])
     raise NoteGenError(f"{ref.pair_id}: {len(errors)} failed attempts: {errors[-3:]}")
 
 

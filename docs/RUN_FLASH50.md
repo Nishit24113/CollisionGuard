@@ -265,3 +265,14 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   so they rerun from scratch. The hash is unchanged (sharding is transport). Finished trials
   are skipped. All 8 preflights passed; shard 2 needed its second try (the known
   multi-turn flake). Logs: `logs/flash50_deepseek8_s{0..7}.log`.
+- **2026-11-09: note-cache race found (deviation).** When cells or shards started at the
+  same time, two jobs could miss the shared note cache together and both call the planner.
+  The last writer won the file, but the losing job's trial already used its own text. Effect:
+  in GLM, 6 rep-0 note trials (dspy 8394 f3-f4, pillow 25 f2-f3, pillow 290 f2-f3, f3-f5 and
+  f4-f5, dirty_equals 43 f3-f7) used a different note (same planner, same prompt) than reps
+  1-2. DeepSeek is unaffected (0 trials). Sensitivity: Δ +8.7 → +8.3 pp when those trials
+  are dropped, CI [+2.2, +13.1]; dropping the 6 pairs gives +8.3 pp. The primary analysis is
+  kept as is. Fix: `cg/notes._write_if_absent` (first writer wins via os.link; later
+  writers use the cached note). Test: `test_concurrent_generation_first_writer_wins`.
+  `results/flash50_notes/` = `notes_v2/` = the winning notes. Full GLM tables:
+  `results/glm_flash_final_tables.md`.
