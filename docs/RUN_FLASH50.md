@@ -198,3 +198,21 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   In-flight attempts were moved to `cglogs_aborted/` (`scripts/stop_cell.sh`). Remaining
   cells: GLM (2 shards), DeepSeek (4), laguna (1), qwen3-coder-next (1). Spend at stop:
   gpt-oss $0.88, north-mini-code $0.55.
+- **2026-11-08 22:00, GLM-5.3-Flash COMPLETE on the eligible design: 276/276 (46 pairs x 2
+  x 3), 0 missing.**
+  | | no note | shared note |
+  |---|---|---|
+  | strict success | 17.4% (24/138) | 26.1% (36/138) |
+  | merge conflict | 63.8% | 42.8% |
+  | clean merge, tests fail | 13.0% | 27.5% |
+  | patch failure | 5.8% | 3.6% |
+
+  Paired estimate (Eq. 2): **+8.7 pp**, 95% repository-cluster bootstrap CI
+  [+2.7, +13.6] (10 repos, 10k resamples, seed 0). Pairs improved 10 / worse 4 / tied 32.
+  Leave-one-repository-out range [+5.7, +9.8].
+  GLM shard 1 was stopped while it was running typst trials (excluded, rule 1).
+  Data: `experiments/air-glm-flash__4a2017a44b/dataset.jsonl`.
+- **Typst trials are not worth running for any cell** (excluded from analysis). Remaining
+  cells reach typst at the END of each repetition pass (pair indices 46-49). When a shard
+  has completed all its eligible trials and is on typst only, it is stopped instead of
+  spending time and API cost on excluded pairs.
