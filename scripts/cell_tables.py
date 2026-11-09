@@ -2,7 +2,8 @@ import json,sys,glob,random,collections,statistics as st
 from pathlib import Path
 E=Path(sys.argv[1]); H=json.load(open(E/'identity.json')).get('config_hash','')
 rows=[json.loads(l) for l in open(E/'dataset.jsonl') if l.strip()]
-rows=[r for r in rows if r["status"]=="ok" and not r["repo"].startswith("typst")]
+allrows=[r for r in rows if not r["repo"].startswith("typst")]
+rows=[r for r in allrows if r["status"]=="ok"]
 pt=collections.defaultdict(lambda:{"p":0,"c":0,"n":0,"cost":0.0})
 for pf in glob.glob(str(E/'proxy/*.jsonl')):
     for l in open(pf):
@@ -83,3 +84,17 @@ print(f"| Tokens per strict success | "+" | ".join(f"{tok[c]/succ[c]:,.0f}" if s
 print(f"| Reasoning tokens | not reported by gateway | not reported by gateway |")
 notes=[r["note"] for r in S["note"] if r.get("note")]
 if notes: print(f"\nNotes: {len(set(notes))} unique notes, mean {st.mean(len(n.split()) for n in set(notes)):.0f} words (median {st.median(len(n.split()) for n in set(notes)):.0f}).")
+
+okk={(r["pair_id"],r["condition"],r["rep"]) for r in rows}
+miss={}
+for r in allrows:
+    k=(r["pair_id"],r["condition"],r["rep"])
+    if r["status"]!="ok" and k not in okk: miss[k]=r.get("error") or "infra"
+print("\n## T0 Coverage and missing trials (kept as recorded, not counted as failures)")
+print(f"Valid {len(rows)} / missing {len(miss)} (missing = all 3 attempts hit an infrastructure limit; "
+      "trial wall-time limit 3600 s per attempt, set in config/air_glm_flash.yaml).")
+if miss:
+    print("\n| Pair | Condition | Rep | Reason |\n|---|---|---|---|")
+    for (p,c,rp),e in sorted(miss.items()): print(f"| {p} | {c} | {rp} | {e} |")
+    print("\n| Reason | Count |\n|---|---|")
+    for e,n in collections.Counter(miss.values()).most_common(): print(f"| {e} | {n} |")
