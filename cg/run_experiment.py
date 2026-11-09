@@ -322,6 +322,13 @@ def main() -> None:
     if a.limit:
         refs = refs[:a.limit]
     mine = [r for i, r in enumerate(refs) if i % a.num_shards == a.shard]
+    # Pairs excluded from analysis (e.g. typst: evaluator OOM, rule 1) are not run.
+    # Shard assignment above is unchanged, so skipping never moves pairs between shards.
+    skip = [x for x in os.environ.get("CG_SKIP_REPOS", "").split(",") if x]
+    if skip:
+        before = len(mine)
+        mine = [r for r in mine if r.repo not in skip]
+        print(f"   skipping repos {skip}: {before - len(mine)} pair(s) not run")
     conditions = a.conditions or exp["conditions"]
     reps = a.reps or exp["reps"]
     max_attempts = int(exp.get("max_attempts", 3))

@@ -245,3 +245,10 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   retrying. Policy for resuming: fixed key-per-run assignment, 2 keys, about 4 concurrent
   requests. **No key rotation or automatic failover to other keys** (that would circumvent
   provider controls). Scale beyond this only if ASU Research Computing explicitly allows it.
+- **2026-11-09 00:47, GLM-5.3-Flash FINAL (after the 9 provider-error reruns on the new
+  keys): 276/276 eligible trials, 0 missing, all 46 pairs with 3 reps in both arms.**
+  Strict success 17.4% (24/138) without a note vs 26.1% (36/138) with one. Paired Δ **+8.7 pp**,
+  repository-cluster bootstrap 95% CI [+2.7, +13.3] (10 repos, 10k resamples, seed 0).
+  LOO [+5.7, +9.8]. Pairs improved 10, worse 4, tied 32. The reruns did not change the estimate.
+  Runs resumed 2026-11-08 ~22:32 on new keys (VOYAGER_API_KEY_N01..N10). The user reports the
+  21:56 block was caused by a system update. Since the resume: no auth errors.
