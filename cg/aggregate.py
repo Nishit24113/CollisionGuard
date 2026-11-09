@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from .parse_eval import classify
+from .parse_eval import classify, provider_failure
 from .schema import read_jsonl
 
 
@@ -36,8 +36,9 @@ def main() -> None:
         ep = (r.get("extra") or {}).get("eval_path")
         if r.get("status") == "ok" and ep and Path(ep).exists():
             c = classify(json.loads(Path(ep).read_text()), r.get("merge_mode") or "raw")
-            if c["status"] != "ok":
-                r["status"], r["error"], r["success"] = c["status"], c["error"], None
+            pf = provider_failure(Path(ep).parent / "result.json")
+            if c["status"] != "ok" or pf:
+                r["status"], r["error"], r["success"] = "infra_error", (pf or c["error"]), None
                 r.setdefault("extra", {})["reclassified_by_aggregate"] = True
                 reclassified += 1
     seen: dict[tuple, dict] = {}

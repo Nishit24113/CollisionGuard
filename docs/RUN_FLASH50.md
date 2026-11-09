@@ -216,3 +216,27 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   cells reach typst at the END of each repetition pass (pair indices 46-49). When a shard
   has completed all its eligible trials and is on typst only, it is stopped instead of
   spending time and API cost on excluded pairs.
+- **2026-11-08 21:56-21:59: ASU Air BLOCKED the keys in use.** Gateway response:
+  `401 auth_error: "Authentication Error, Key is blocked. Update via /key/unblock if you're
+  an admin."` It hit the GLM, DeepSeek, laguna and qwen3-coder-next keys within 3 minutes,
+  including keys that had spent only about $2, so it is not a spend cap. Most likely an
+  administrative block of the multi-key, about 20 h parallel usage pattern.
+  - **All runs stopped at about 22:10.** No spare key was used, and no unblock was
+    attempted: that is for ASU Research Computing to decide.
+  - **Data contamination found and repaired.** Agents that died on the auth error left
+    empty patches, and the old evaluator scored those as coding failures (about 22:00-22:07
+    the DeepSeek shards burned through about 94 trials this way). Fix:
+    `cg/parse_eval.provider_failure()` marks any trial whose agent ended on a provider
+    error (litellm auth / rate-limit / connection, "Key is blocked") as `infra_error`. It
+    is applied at record time and re-applied by `cg.aggregate` from the raw `result.json`.
+    Test: `test_blocked_key_is_infra_not_coding_failure`.
+  - **Rescored to infra:** DeepSeek 98, GLM 22 (9 eligible + typst), laguna 21,
+    qwen3-coder-next 21.
+  - **Clean results after the repair:**
+    - GLM: 267/276 valid; Δ +8.7 pp, CI [+2.7, +13.6], unchanged (the contaminated
+      trials were empty-patch failures in both arms).
+    - DeepSeek: 125/276 valid; Δ +24.0 pp, CI [+16.4, +32.1] (43 pairs, only 9 with all
+      3 reps per arm).
+  - **Teammate runs (N/J/K) should NOT start until RC confirms acceptable usage.** The team
+    plans currently say 2 shards x 1 key each from a pool of 10-15 keys, which is the same
+    pattern.

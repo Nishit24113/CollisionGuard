@@ -107,6 +107,27 @@ def classify(data: dict, merge_mode: str = "raw") -> dict:
             "tests_f1": tests_f1, "tests_f2": tests_f2, "both_applied": both_applied}
 
 
+PROVIDER_ERROR = re.compile(r"litellm\.|AuthenticationError|RateLimitError|APIConnectionError|"
+                            r"ServiceUnavailable|InternalServerError|Key is blocked", re.I)
+
+
+def provider_failure(result_path: Path) -> Optional[str]:
+    """If any agent ENDED on a model-provider error (auth/blocked key, rate limit,
+    connection), the trial has no valid coding outcome: the agent never got to work.
+    Returns a reason string (-> infra_error, retryable), else None."""
+    if not result_path.exists():
+        return None
+    try:
+        agents = (json.loads(result_path.read_text(encoding="utf-8")).get("agents") or {})
+    except (OSError, json.JSONDecodeError):
+        return None
+    for aid, a in agents.items():
+        err = str(a.get("error") or "")
+        if a.get("status") == "Error" and PROVIDER_ERROR.search(err):
+            return f"provider_error: {aid}: {err[:160]}"
+    return None
+
+
 def _usage(result_path: Path) -> tuple[Optional[int], Optional[int], dict]:
     """Sum per-agent tokens from cooperbench's result.json. None = not reported."""
     if not result_path.exists():
@@ -173,6 +194,9 @@ def eval_json_to_trial(
         tests_a, tests_b = c["tests_f1"], c["tests_f2"]
 
     pin, pout, usage_extra = _usage(eval_path.parent / "result.json")
+    pf = provider_failure(eval_path.parent / "result.json")
+    if pf and c["status"] == "ok":
+        c = {**c, "status": TRIAL_STATUS_INFRA, "error": pf, "success": None}
     feats = [x for x in (fid1, fid2) if x is not None]
     merge = data.get("merge") or {}
 

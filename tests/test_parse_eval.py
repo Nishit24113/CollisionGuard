@@ -127,3 +127,13 @@ def test_word_killed_in_normal_test_name_does_not_trigger_falsely():
     d = ev(p1=True, p2=False, naive_conflict=False)
     d["feature2"]["test_output"] = "FAILED tests/test_x.py::test_process_not_killed_early - assert 1 == 2"
     assert classify(d)["status"] == "ok"
+
+
+def test_blocked_key_is_infra_not_coding_failure(tmp_path):
+    d = tmp_path / "x"; d.mkdir()
+    (d / "eval.json").write_text(json.dumps(ev(apply=("skipped", "skipped"), status="clean")))
+    (d / "result.json").write_text(json.dumps({"agents": {
+        "agent1": {"status": "Error", "steps": 0, "error": "litellm.AuthenticationError: Key is blocked"},
+        "agent2": {"status": "Submitted", "steps": 5}}}))
+    t = eval_json_to_trial(d / "eval.json", condition="note", rep=0, seed=0, pair_id="p/task1/f1-f2")
+    assert t.status == "infra_error" and "provider_error" in t.error and t.success is None
