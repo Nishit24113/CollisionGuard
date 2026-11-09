@@ -258,3 +258,10 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   respectively), and their data is kept. They are reported as too slow to complete under
   this harness and are not counted as note results. In-flight attempts were moved to
   `cglogs_aborted/`. DeepSeek continues on its 4 shards.
+- **2026-11-09 01:11: DeepSeek re-sharded from 4 to 8 (user request) to use the capacity
+  freed by GLM, laguna and qwen3-coder-next.** Keys VOYAGER_API_KEY_N01..N08; N09 and N10
+  are spare. Before restarting, the 4 old shards were stopped with `scripts/stop_cell.sh
+  cff5174129`. The 8 in-flight attempts were moved to `cglogs_aborted/` and never recorded,
+  so they rerun from scratch. The hash is unchanged (sharding is transport). Finished trials
+  are skipped. All 8 preflights passed; shard 2 needed its second try (the known
+  multi-turn flake). Logs: `logs/flash50_deepseek8_s{0..7}.log`.
