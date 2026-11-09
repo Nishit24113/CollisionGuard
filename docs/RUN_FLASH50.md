@@ -276,3 +276,18 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   writers use the cached note). Test: `test_concurrent_generation_first_writer_wins`.
   `results/flash50_notes/` = `notes_v2/` = the winning notes. Full GLM tables:
   `results/glm_flash_final_tables.md`.
+- **2026-11-09 01:55: overnight model queue started (`scripts/run_queue.sh`, user request:
+  one model at a time, after DeepSeek).** Candidates are Air models not in the CooperBench
+  paper and not assigned to teammates. Preflight on 2026-11-09 (spare key N09,
+  `results/preflight_candidates/`): 11 of 12 passed (qwen3-235b-a22b-instruct-2507 failed).
+  Queue order: mimo-v2-6-flash, qwen36-35b-a3b, glm-5-3 (effort low, like GLM-flash),
+  gemma4-31b-it, qwen38-27b, granite41-30b. Rules, fixed before any outcome:
+  - Smoke gate in a separate cell (`air-<slug>-smoke`, not analysed): 4 typical pairs
+    (jinja 1559 f1-f8, click 2068 f1-f6, pillow 25 f1-f5, tiktoken 0 f2-f9) x 2 conditions x
+    1 rep. A model goes to the full run only if at least 6/8 trials are valid AND at least
+    12/16 agent patches are non-empty (screens out gpt-oss-style harness incompatibility).
+  - Full run: 8 shards, keys N01..N08, typst skipped. Watchdog: stop the model if it has
+    fewer than 30 valid trials after 3 h, or after 10 h in total. A stopped model is
+    reported as a partial cell with its missing rate.
+  - Each cell's tables are written to `results/<slug>_flash_final_tables.md`
+    (`scripts/cell_tables.py`). Progress: `logs/queue.log`.

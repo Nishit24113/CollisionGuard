@@ -1,0 +1,10 @@
+# FULL FLASH, overnight queue cell: qwen38-27b workers (both roles), mini-SWE-agent, raw merge,
+# all 50 flash pairs, 3 reps. Identical to air_glm_flash.yaml except the worker model
+# (same fixed GLM planner, so the same notes: results/flash50_notes/).
+# Passed cg.preflight 2026-11-09 (results/preflight_candidates/qwen38-27b.json).
+base: air_glm_flash.yaml
+model:
+  name: qwen38-27b
+  reasoning_effort: null
+experiment:
+  id: air-qwen3827b-flash

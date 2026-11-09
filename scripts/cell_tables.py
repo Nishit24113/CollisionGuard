@@ -41,8 +41,8 @@ for name,k in [("Clean merges: both suites pass",2),("Clean merges: exactly one 
 # paired
 by=collections.defaultdict(lambda:{c:[] for c in C}); repo={}
 for r in rows: by[r["pair_id"]][r["condition"]].append(r["success"]); repo[r["pair_id"]]=r["repo"]
-d={p:sum(v["note"])/len(v["note"])-sum(v["no_note"])/len(v["no_note"]) for p,v in by.items()}
-est=lambda ps:sum(d[p] for p in ps)/len(ps)
+d={p:sum(v["note"])/len(v["note"])-sum(v["no_note"])/len(v["no_note"]) for p,v in by.items() if v["note"] and v["no_note"]}
+est=lambda ps:sum(d[p] for p in ps)/len(ps) if ps else float("nan")
 reps=collections.defaultdict(list)
 for p in d: reps[repo[p]].append(p)
 R=sorted(reps); random.seed(0)
@@ -64,7 +64,8 @@ for rr in R:
     print(f"| {rr.replace('_task','')} | {len(reps[rr])} | "+" | ".join(pct(sum(r['success'] for r in s[c]),len(s[c])) for c in C)+" | "+" | ".join(pct(sum(lab(r)=='conflict' for r in s[c]),len(s[c])) for c in C)+f" | {100*est(reps[rr]):+.1f} | {100*loo[rr]:+.1f} |")
 print("\n## T5 Cost and effort per trial (both agents; mean, median in brackets)")
 print("| Measure | No note | Note |\n|---|---|---|")
-def m(vals): vals=[v for v in vals if v is not None]; return f"{st.mean(vals):,.0f} [{st.median(vals):,.0f}]" if vals else "-"
+def m(vals):
+    vals=[v for v in vals if v is not None]; return f"{st.mean(vals):,.0f} [{st.median(vals):,.0f}]" if vals else "-"
 def steps(r):
     a=((r.get("extra") or {}).get("usage") or {}).get("agents") or {}; return sum(v.get("steps") or 0 for v in a.values()) or None
 def pl(r):
@@ -78,7 +79,7 @@ cov={c:sum(tag(r) in pt for r in S[c]) for c in C}
 print(f"| Trials with proxy usage | {cov['no_note']}/{len(S['no_note'])} | {cov['note']}/{len(S['note'])} |")
 succ={c:sum(r['success'] for r in S[c]) for c in C}
 tok={c:sum(pt[tag(r)]['p']+pt[tag(r)]['c'] for r in S[c] if tag(r) in pt) for c in C}
-print(f"| Tokens per strict success | "+" | ".join(f"{tok[c]/succ[c]:,.0f}" for c in C)+" |")
+print(f"| Tokens per strict success | "+" | ".join(f"{tok[c]/succ[c]:,.0f}" if succ[c] else "no successes" for c in C)+" |")
 print(f"| Reasoning tokens | not reported by gateway | not reported by gateway |")
 notes=[r["note"] for r in S["note"] if r.get("note")]
-print(f"\nNotes: {len(set(notes))} unique notes, mean {st.mean(len(n.split()) for n in set(notes)):.0f} words (median {st.median(len(n.split()) for n in set(notes)):.0f}).")
+if notes: print(f"\nNotes: {len(set(notes))} unique notes, mean {st.mean(len(n.split()) for n in set(notes)):.0f} words (median {st.median(len(n.split()) for n in set(notes)):.0f}).")
