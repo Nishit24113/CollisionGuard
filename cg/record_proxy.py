@@ -35,6 +35,9 @@ HOP = {"host", "content-length", "connection", "keep-alive", "transfer-encoding"
 _lock = threading.Lock()
 
 
+REASONING_KEYS = ("reasoning_content", "reasoning", "thinking_blocks", "provider_specific_fields")
+
+
 def summarize_request(body: bytes) -> dict:
     try:
         d = json.loads(body or b"{}")
@@ -44,6 +47,10 @@ def summarize_request(body: bytes) -> dict:
         return {"non_object": True}
     out = {k: d.get(k) for k in CONTROL_FIELDS if k in d}
     out["n_messages"] = len(d.get("messages") or [])
+    # earlier assistant turns that still carry the model's reasoning (see strip_reasoning_history)
+    out["n_reasoning_history"] = sum(1 for m in (d.get("messages") or [])
+                                     if isinstance(m, dict) and m.get("role") == "assistant"
+                                     and any(m.get(k) for k in REASONING_KEYS))
     out["tools"] = [((t.get("function") or {}).get("name")) for t in (d.get("tools") or [])]
     out["other_keys"] = sorted(k for k in d if k not in CONTROL_FIELDS
                                and k not in ("messages", "tools"))

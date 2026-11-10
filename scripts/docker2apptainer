@@ -64,7 +64,7 @@ def main() -> int:
         # root-owned /workspace/repo. --writable-tmpfs = ephemeral overlay, --no-home
         # = don't mount host $HOME. gitconfig bind = belt-and-suspenders safe.directory.
         r = subprocess.run(
-            ["apptainer", "instance", "start", "--fakeroot", "--writable-tmpfs", "--no-home",
+            ["apptainer", "instance", "start", "--fakeroot", "--ignore-fakeroot-command", "--writable-tmpfs", "--no-home",
              "--bind", f"{GITCONFIG}:/tmp/cg_gitconfig", art, name],
             capture_output=True, text=True,
         )

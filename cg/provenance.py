@@ -134,6 +134,12 @@ def config_identity(cfg: dict) -> tuple[str, dict]:
         "cooperbench": {"version": pins["version"], "patch_set": pins["patch_set"],
                         "files": {k: v["patched_sha256"] for k, v in pins["files"].items()}},
     }
+    # Added only when on, so every existing cell keeps its hash.
+    if m.get("strip_reasoning_history"):
+        ident["worker_strip_reasoning_history"] = True
+    if m.get("provide_apply_patch"):              # the shim's code defines the intervention
+        ident["worker_apply_patch_sha256"] = sha256_text(
+            (REPO / "cg" / "apply_patch.py").read_text(encoding="utf-8"))
     blob = json.dumps(ident, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(blob.encode()).hexdigest()[:10], ident
 
