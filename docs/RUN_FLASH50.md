@@ -310,3 +310,14 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   Consequence for the report: missing rates are NOT comparable between the 3600 s cells
   (GLM, DeepSeek, laguna, qwen3-coder-next) and the no-limit cells. Report the limit next
   to each cell's missing rate.
+- **2026-11-09: the Mac slept twice (lid closed on battery, "Clamshell Sleep").** Windows:
+  15:42-16:02 and 16:43-18:26. caffeinate cannot prevent clamshell sleep on battery. All
+  processes, containers and API calls were frozen during these windows. Python's monotonic
+  clock does not advance during sleep, so the 3600 s trial limit did not fire either.
+  Trials in flight then:
+  - DeepSeek pillow 290 f4-f5 note rep 2 (attempt 1);
+  - mimo smoke trials (jinja 1559 f1-f8, click 2068 f1-f6).
+  Their `wall_time_s` includes the sleep, so exclude them from wall-time statistics. Their
+  outcomes are kept: the agents resumed after wake, and provider errors are already
+  classified as infra. Fix going forward: keep the Mac plugged in with the lid open (or use
+  an external display).
