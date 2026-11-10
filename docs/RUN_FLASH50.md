@@ -338,3 +338,10 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   Not attempted: the user asked for another small model finished by 22:00. That was
   infeasible, because even the fastest measured model needs about 4 h for 276 trials on 9
   keys.
+- **2026-11-09 21:5x: memory pressure in the mimo cell.** A mimo agent on dspy 8394 (trial
+  label cglocal-5de997-22d41757) spawned many Python multiprocessing workers (about 200 MB
+  each), using 8.7 of the 9.7 GiB Docker VM. Another trial's evaluation (outlines 1655
+  f7-f10, no note, rep 0) was then OOM-killed: classified `eval_oom` (infra) and retried, so
+  it is not counted as a coding failure. Containers have no per-container memory limit,
+  and we did not intervene: the agent's behaviour is part of the measured trial. With 9
+  concurrent trials, expect occasional eval_oom retries in this cell.
