@@ -92,7 +92,7 @@ for r in allrows:
     if r["status"]!="ok" and k not in okk: miss[k]=r.get("error") or "infra"
 print("\n## T0 Coverage and missing trials (kept as recorded, not counted as failures)")
 print(f"Valid {len(rows)} / missing {len(miss)} (missing = all 3 attempts hit an infrastructure limit; "
-      + (f"trial wall-time limit {TO} s per attempt)." if TO else "no per-trial wall-time limit).")
+      + (f"trial wall-time limit {TO} s per attempt)." if TO else "no per-trial wall-time limit)."))
 if miss:
     print("\n| Pair | Condition | Rep | Reason |\n|---|---|---|---|")
     for (p,c,rp),e in sorted(miss.items()): print(f"| {p} | {c} | {rp} | {e} |")
