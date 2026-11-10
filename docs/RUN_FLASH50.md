@@ -321,3 +321,9 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   outcomes are kept: the agents resumed after wake, and provider errors are already
   classified as infra. Fix going forward: keep the Mac plugged in with the lid open (or use
   an external display).
+- **2026-11-09 20:17, DeepSeek-V4.1-Flash COMPLETE: 276/276 eligible trials attempted, 257
+  valid, 19 missing (15 trial_timeout, 4 no_eval_json).** Strict success 18.3% (24/131) without
+  a note vs 46.8% (59/126) with one. Raw conflict 74.8% → 18.3%. Paired Δ **+25.0 pp**, 95%
+  repo-cluster CI [+16.1, +36.2] (44 pairs with both arms, 10 repos). LOO [+22.8, +28.1].
+  Pairs improved 16, worse 0, tied 28. Worker cost $29.73 + $39.43. Tables:
+  `results/deepseek_flash_final_tables.md`.
