@@ -351,3 +351,6 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   401. The smoke cell (`air-qwen3635ba3b-smoke__04becdb8c1`) is the queue's own gate cell:
   when the queue reaches qwen36 after mimo, its smoke trials are already done and are
   skipped. Log: `logs/q_qwen3635ba3b_smoke_s0.log`.
+- **2026-11-10 ~15:00: the Mac went to sleep again (unplugged, on battery).** mimo and the
+  qwen36 smoke test paused while it slept and resume on wake. Trials in flight have
+  sleep-inflated wall times.
