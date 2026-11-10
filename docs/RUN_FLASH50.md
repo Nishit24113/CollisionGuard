@@ -327,3 +327,14 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   repo-cluster CI [+16.1, +36.2] (44 pairs with both arms, 10 repos). LOO [+22.8, +28.1].
   Pairs improved 16, worse 0, tied 28. Worker cost $29.73 + $39.43. Tables:
   `results/deepseek_flash_final_tables.md`.
+- **2026-11-09 20:41: mimo-v2-6-flash FULL run started directly (user request); smoke test
+  stopped.** At the stop, the smoke cell had 7/8 valid trials and every patch applied, so
+  it met the gate. Its last in-flight trial was moved to `cglogs_aborted/`. Full cell
+  `air-mimov26flash-flash__5de9970a7d`: 9 shards (keys N01-N03, N05-N10), no per-trial
+  time limit, and no queue watchdog (launched outside the queue, so no 3 h / 10 h cap).
+  Logs: `logs/q_mimov26flash_flash_s{0..8}.log`. The queue was restarted for the remaining
+  models (qwen36-35b-a3b, glm-5-3, gemma4-31b-it, qwen38-27b, granite41-30b); it waits for
+  mimo to finish. Old queue log: `logs/queue_wait2.log`.
+  Not attempted: the user asked for another small model finished by 22:00. That was
+  infeasible, because even the fastest measured model needs about 4 h for 276 trials on 9
+  keys.
