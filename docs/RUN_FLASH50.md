@@ -338,3 +338,25 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   Not attempted: the user asked for another small model finished by 22:00. That was
   infeasible, because even the fastest measured model needs about 4 h for 276 trials on 9
   keys.
+- **2026-11-08/09, J on ASU Sol: kimi, gpt-oss-120b, north-mini-code.** Full details in
+  `docs/team/INCIDENTS_J.md`. No existing hash changed.
+  - **kimi** `b7a3ac7aec`: rep 0 complete, reps 1-2 running. Interim strict success 37.9%
+    (50/132). Tables: `results/kimi_flash_interim_tables.md`.
+  - **Sol fixes:**
+    - `--ignore-fakeroot-command` (go_chi Alpine images failed every patch write);
+    - one key per shard (`CG_KEY_LABELS`);
+    - the time-limit requeue trap never fired because bash waits for the foreground child.
+      It now runs in the background + `wait`. Kimi rep 0 had hit TIMEOUT, so it was
+      resubmitted; no recorded trial was lost.
+  - **gpt-oss** `33498baa5d` (300/300, 0% success) has two concrete causes, not the submit
+    sentinel. The graded patch is the agent's *pushed* git branch/PR (`submitted_patch`).
+    1. Replayed `reasoning_content` makes it give up and type the submit command as text.
+    2. `apply_patch`, its native edit tool, is absent: 52% of its commands, all exit 127. So
+       it never edits or pushes.
+
+    Both are fixed by new opt-in keys `strip_reasoning_history` and `provide_apply_patch`
+    (`cg/apply_patch.py`). New cell `air-gptoss-tools-flash__b06ce34dab` started
+    2026-11-09 20:41. The strip-only cell `ce212f8d09` is stopped (47 trials, 0 patches).
+  - **north-mini** `6110b437d1`: stopped. Air queue latency (p90 ~100 s, 900 s hangs)
+    pushes trials past 3600 s even at 2 shards. 5 valid, 10 missing.
+  - Tables for both: `results/sol_gptoss_northmini_tables.md`.
