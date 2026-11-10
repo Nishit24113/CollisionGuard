@@ -345,3 +345,9 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   it is not counted as a coding failure. Containers have no per-container memory limit,
   and we did not intervene: the agent's behaviour is part of the measured trial. With 9
   concurrent trials, expect occasional eval_oom retries in this cell.
+- **2026-11-10 14:20: qwen36-35b-a3b smoke started on the one spare key (N04), alongside
+  mimo (user request: use idle keys if that does not slow mimo).** Machine load was low
+  (load 2.4 on 10 cores; containers using 0.4 GiB of 9.7). The 20 original keys still return
+  401. The smoke cell (`air-qwen3635ba3b-smoke__04becdb8c1`) is the queue's own gate cell:
+  when the queue reaches qwen36 after mimo, its smoke trials are already done and are
+  skipped. Log: `logs/q_qwen3635ba3b_smoke_s0.log`.
