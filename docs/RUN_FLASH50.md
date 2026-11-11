@@ -434,3 +434,15 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
 - DeepSeek CPP: 4 of the first 13 pairs unscored, mixed causes (5 gateway time-outs, 3
   DeepSeek sketches that exhausted 4096 tokens on reasoning, 5 malformed assessor replies).
   Not one systematic cause → no protocol change; resubmission pass at the end.
+- **2026-11-11 04:50: DeepSeek selector replay complete (44 pairs available cohort; CPP
+  46/46 scored after one resubmission pass; STRUCT still running, 23/46).** 25% global,
+  plan evaluator: CPP 31.8% vs random 25.9% → **+5.9 pp, CI [+0.8, +10.8]**; LORO scope
+  +4.9 [+1.1, +8.3]. Own evaluator (different tie-break): +4.4 [−0.5, +11.3]. Direct forecast
+  −0.2; similarity −2.5; probe risk +4.4 [−1.0, +7.6]; oracle +15.0. 0 harmed pairs for all.
+  CPP scores: five pairs at 1.0, one at 0.5, 32 at 0, eight negative → at quota 11 the last 5
+  slots are tie-broken, which is why the two evaluators differ. The tie-free statement is the
+  CPP>0 set (see next entry). Files: `results/selector_deepseek.md`,
+  `results/cpp_deepseek_{global,loro}_policy_results.csv`.
+- DeepSeek standalone tests complete → `results/bothalone_air-deepseek-flash__cff5174129.md`:
+  both-alone 64.1% → 55.6%; success given both-alone 28.6% → **80.0%**; clean-merge test
+  failures 100% capability loss (0/51 integration loss), same as GLM.
