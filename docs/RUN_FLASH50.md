@@ -354,3 +354,9 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
 - **2026-11-10 ~15:00: the Mac went to sleep again (unplugged, on battery).** mimo and the
   qwen36 smoke test paused while it slept and resume on wake. Trials in flight have
   sleep-inflated wall times.
+- **2026-11-10 18:35: clean restart after the afternoon sleep (user request).** The Mac had
+  slept on battery from about 16:30 to 18:30, so the in-flight trials had their network
+  calls cut. I stopped the queue, mimo (9 shards) and the qwen36 smoke test, moved
+  in-flight attempts to `cglogs_aborted/` (not recorded, so they rerun), then relaunched all
+  three with the same keys. Finished trials are kept and skipped; mimo resumes at 116/276
+  valid. Old logs: `*_pre1834.log`, `logs/queue_wait3.log`.
