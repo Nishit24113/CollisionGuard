@@ -48,11 +48,16 @@ for r in rows:
     if r["condition"] == "note" and valid:
         n["note_hash"] = sha(r["note"])
         if r["pair_id"] in canon and r["note"] != canon[r["pair_id"]]:
+            # Decision 2026-11-10 (user): a trial that did not receive the frozen note
+            # is not an observation of this treatment -> missing, never relabelled.
             off_cache.append(k)
+            n = {k2: v for k2, v in n.items() if k2 not in ("strict_success", "note_hash")}
+            n["evaluation_status"] = "missing"
+            n["error"] = "treatment_mismatch: received a non-frozen note (2026-11-09 cache race)"
     normalized.append(n)
 
 with open(out / "trials.jsonl", "w") as f:
     for n in sorted(normalized, key=lambda x: (x["pair_id"], x["condition"], x["rep"])):
         f.write(json.dumps(n) + "\n")
 print(json.dumps({"cell": exp.name, "config_hash": ident.get("config_hash"), "rows": len(normalized),
-                  "notes_exported": len(canon), "note_trials_off_frozen_note": off_cache}, indent=1))
+                  "notes_exported": len(canon), "note_trials_off_frozen_note_marked_missing": off_cache}, indent=1))
