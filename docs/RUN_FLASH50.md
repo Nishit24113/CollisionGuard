@@ -410,3 +410,12 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   cohort, global + loro) and `scripts/selector_eval.py` (adds STRUCT) run. DeepSeek CPP
   inputs prepared (`data/cpp/deepseek`, audit matches 131/126 valid, 7/12 missing, 0 race
   trials); its structural probe started on N04 and its CPP run starts after GLM's chain.
+- **2026-11-11 01:00: GLM selector replay complete (46 pairs, available cohort, frozen
+  outcomes).** Primary operating point 25% global (11 notes): random 19.4%; CPP 21.7%
+  (+2.4 pp vs random, CI [−0.5, +6.4]); STRUCT (file-overlap reduction) 23.2% (+3.8,
+  CI [−1.6, +7.1]); direct forecast 15.9% (−3.4, CI [−5.0, −0.7]); matched 17.4%; risk
+  18.1%; similarity 18.8%; oracle 30.1% (+10.7). No training-free selector beats random
+  with an interval excluding zero; the direct LLM forecast is reliably WORSE than random.
+  CPP and STRUCT are the only policies with positive point estimates and 0 harmed pairs at
+  25%. At 50% every policy is within noise of random. Files: `results/selector_glm.md`,
+  `results/cpp_glm_{global,loro}_policy_results.csv`.
