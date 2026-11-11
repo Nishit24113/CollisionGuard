@@ -372,3 +372,11 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
     decision: export them as missing (`treatment_mismatch`). GLM note arm: 132 valid
     (35 successes), 6 missing, so GLM is evaluated as an available cohort.
   - `doctor` passed. Pilot: first 4 pairs, `--methods cpp` (36 calls), key N04.
+- **2026-11-10 ~20:45: CPP pilot results (mechanical only; coding outcomes not read).**
+  - v1 (exact quote grounding): 0/4 pairs scored. One non-exact requirement quote failed a
+    whole sketch; 17/86 quotes were non-exact, 7 of them whitespace-only.
+  - User decision: v1.1 (`config/cpp_v1_1.yaml`, protocol `d820d9f5…`) matches quotes after
+    collapsing whitespace and drops ungrounded requirement lines; a sketch with none left
+    still fails.
+  - v1.1 pilot: 4/4 pairs scored, 36/36 calls ok (1 retried), no unknown verdicts, every
+    verdict has evidence, comparison ids are opaque. 25/221 requirement quotes were dropped.
