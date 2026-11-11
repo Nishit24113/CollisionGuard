@@ -360,3 +360,15 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   in-flight attempts to `cglogs_aborted/` (not recorded, so they rerun), then relaunched all
   three with the same keys. Finished trials are kept and skipped; mimo resumes at 116/276
   valid. Old logs: `*_pre1834.log`, `logs/queue_wait3.log`.
+- **2026-11-10 ~20:00: CPP (Counterfactual Plan Probing) set up on branch `research/cpp-v1`**,
+  in a separate worktree (`~/Desktop/CollisionGuard-cpp`) so the running cells are untouched.
+  - Patch `cpp_v1.patch` applied; the only conflict was `.gitignore` (kept both sides).
+    The 31 CPP tests pass.
+  - The importer needs per-row test flags. Our rows leave them null when tests do not
+    run, so `scripts/export_cpp_inputs.py` exports the normalized format from cg.aggregate's
+    strict label, plus the frozen note cache.
+  - The GLM audit reproduces 24/138 and 36/138, 46 pairs.
+  - `prepare` stopped on its treatment-identity check for the 6 cache-race trials. User
+    decision: export them as missing (`treatment_mismatch`). GLM note arm: 132 valid
+    (35 successes), 6 missing, so GLM is evaluated as an available cohort.
+  - `doctor` passed. Pilot: first 4 pairs, `--methods cpp` (36 calls), key N04.
