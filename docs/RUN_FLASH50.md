@@ -404,3 +404,9 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   therefore the pre-declared primary structural score; STRUCT (file) is reported as a
   secondary. `scripts/selector_eval.py` (replay evaluator for all policies incl. struct) is
   ready; it runs once CPP finishes so no score is tuned on partial outcomes.
+- **2026-11-11 00:10: selector evaluation chain queued.** GLM CPP: 42/46 scored, 2 pairs
+  (jinja 1559 f4-f10, jinja 1621 f3-f5) failed 3 attempts on transient errors and are
+  resubmitted automatically when the shards finish; then `cg.cpp evaluate` (available
+  cohort, global + loro) and `scripts/selector_eval.py` (adds STRUCT) run. DeepSeek CPP
+  inputs prepared (`data/cpp/deepseek`, audit matches 131/126 valid, 7/12 missing, 0 race
+  trials); its structural probe started on N04 and its CPP run starts after GLM's chain.
