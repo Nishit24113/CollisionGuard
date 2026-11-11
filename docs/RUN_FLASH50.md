@@ -446,3 +446,8 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
 - DeepSeek standalone tests complete → `results/bothalone_air-deepseek-flash__cff5174129.md`:
   both-alone 64.1% → 55.6%; success given both-alone 28.6% → **80.0%**; clean-merge test
   failures 100% capability loss (0/51 integration loss), same as GLM.
+- **2026-11-11 08:20: DeepSeek structural probe v1_1 (4096 tokens) ends at 42/46 after a
+  retry pass; 4 pairs (click 2800 f1-f3, f1-f7; jinja 1465 f2-f6, 1559 f1-f8) fail
+  repeatedly because DeepSeek exhausts the budget on reasoning.** STRUCT is NOT evaluated on
+  the 42-pair subset (would select an easier cohort). Instead v1_2 (identical except
+  max_tokens 8192) reruns ALL 46 pairs → `artifacts/struct_deepseek_v1_2`; v1_1 is kept.
