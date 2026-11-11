@@ -419,3 +419,18 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   CPP and STRUCT are the only policies with positive point estimates and 0 harmed pairs at
   25%. At 50% every policy is within noise of random. Files: `results/selector_glm.md`,
   `results/cpp_glm_{global,loro}_policy_results.csv`.
+- **2026-11-11 02:15: GLM standalone tests complete (568/568 features) → both-alone
+  decomposition (`scripts/bothalone.py`, `results/bothalone_air-glm-flash__4a2017a44b.md`).**
+  - Both features individually correct: 52.9% (no note) vs 49.3% (note); "neither correct"
+    rises 5.8% → 12.3% (coordination tax, now measured).
+  - Strict success GIVEN both-alone correct: 32.9% → 52.9%. Given not both-alone: 0% in both
+    arms (as it must be).
+  - Every clean-merge-but-tests-fail trial (18 + 39) is a CAPABILITY loss (≥1 feature fails
+    alone). Integration loss (both correct alone, merged tree fails) = 0/57. The merge step
+    never broke correct code; the note's only mechanism is conflict avoidance.
+  - About half of all raw conflicts (49/92 and 32/63) had both features correct: pure
+    coordination losses, the real target for a note.
+  DeepSeek standalone tests are running (same script applies when done).
+- DeepSeek CPP: 4 of the first 13 pairs unscored, mixed causes (5 gateway time-outs, 3
+  DeepSeek sketches that exhausted 4096 tokens on reasoning, 5 malformed assessor replies).
+  Not one systematic cause → no protocol change; resubmission pass at the end.
