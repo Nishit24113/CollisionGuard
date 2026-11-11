@@ -4,6 +4,7 @@ from __future__ import annotations
 import itertools
 import json
 import random
+import re
 
 from .data import digest
 
@@ -53,7 +54,17 @@ def json_object(text):
     return value
 
 
-def validate_plan(text, task):
+def _ws(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def validate_plan(text, task, grounding="exact"):
+    """grounding="exact" (v1): every quote must be an exact substring of the task.
+    grounding="whitespace_drop" (v1.1, pilot fix 2026-11-10): quotes are matched after
+    collapsing whitespace; ungrounded requirement records are dropped (recountable from
+    the cached raw response) and the plan fails only if no grounded requirement remains."""
+    if grounding not in {"exact", "whitespace_drop"}:
+        raise ValueError(f"Unknown quote grounding mode {grounding!r}")
     value = json_object(text)
     if set(value) != {"requirements","components","write_scope","dependencies","unknowns"}:
         raise ValueError("Plan has missing or unexpected fields")
@@ -62,14 +73,24 @@ def validate_plan(text, task):
             raise ValueError("Plan fields must be bounded lists")
     if not value["requirements"]:
         raise ValueError("Plan has no grounded requirement")
+    kept = []
     for requirement in value["requirements"]:
         if not isinstance(requirement,dict) or set(requirement) != {"quote","approach"}:
             raise ValueError("Invalid requirement record")
         quote = requirement["quote"]
-        if not isinstance(quote,str) or not quote.strip() or quote not in task:
+        if not isinstance(quote,str) or not quote.strip():
             raise ValueError("Requirement quote is not grounded in the assigned task")
+        grounded = quote in task if grounding == "exact" else _ws(quote) in _ws(task)
+        if not grounded:
+            if grounding == "exact":
+                raise ValueError("Requirement quote is not grounded in the assigned task")
+            continue
+        kept.append(requirement)
         if not isinstance(requirement["approach"],str) or not requirement["approach"].strip():
             raise ValueError("Requirement needs an implementation intention")
+    if not kept:
+        raise ValueError("Plan has no grounded requirement")
+    value["requirements"] = kept
     for key in ("components","write_scope","dependencies","unknowns"):
         if not all(isinstance(x,str) and x.strip() for x in value[key]):
             raise ValueError("Plan lists must contain nonempty strings")

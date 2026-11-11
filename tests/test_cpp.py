@@ -328,3 +328,28 @@ class PreparationTests(unittest.TestCase):
 
 
 if __name__=="__main__":unittest.main()
+
+
+class QuoteGroundingV11(unittest.TestCase):
+    def _plan(self, quotes):
+        import json as _j
+        return _j.dumps({"requirements": [{"quote": q, "approach": "do it"} for q in quotes],
+                         "components": ["c"], "write_scope": ["f.py"], "dependencies": [], "unknowns": []})
+
+    def test_exact_mode_unchanged(self):
+        from cg.cpp.protocol import validate_plan
+        task = "Add a  parameter\nto the class."
+        with self.assertRaises(ValueError):
+            validate_plan(self._plan(["Add a parameter to the class."]), task)
+
+    def test_whitespace_drop_matches_and_drops(self):
+        from cg.cpp.protocol import validate_plan
+        task = "Add a  parameter\nto the class. Raise ValueError."
+        v = validate_plan(self._plan(["Add a parameter to the class.", "invented requirement"]), task,
+                          "whitespace_drop")
+        self.assertEqual([r["quote"] for r in v["requirements"]], ["Add a parameter to the class."])
+
+    def test_whitespace_drop_fails_without_grounded_requirement(self):
+        from cg.cpp.protocol import validate_plan
+        with self.assertRaises(ValueError):
+            validate_plan(self._plan(["nothing like the task"]), "Add a parameter.", "whitespace_drop")

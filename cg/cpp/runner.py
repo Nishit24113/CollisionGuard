@@ -58,7 +58,7 @@ def run_pair(pair,config,client,methods=("cpp",),order_seed=0):
                 for index in range(k):
                     value,receipt=call(pair.worker_model,plan_messages(pair,agent,arm),
                         ["plan",arm,agent,index],config["probe_settings"],
-                        lambda text,task=task:validate_plan(text,task))
+                        lambda text,task=task:validate_plan(text,task,config.get("quote_grounding","exact")))
                     plans[arm,agent,index]=value;rr.append(receipt)
         messages,mapping=blinded_batch(pair,plans,k,order_seed)
         judged,receipt=call(config["assessor_model"],messages,["assess",order_seed],
