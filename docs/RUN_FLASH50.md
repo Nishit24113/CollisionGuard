@@ -397,3 +397,10 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
     calls) → `~/Desktop/CollisionGuard-cpp/artifacts/cpp_glm_v1_1`.
   - Standalone tests (both-alone column) started for GLM then DeepSeek on Docker,
     `logs/standalone_glm_deepseek.log`; resumable.
+- **2026-11-10 23:25: structural probe complete for GLM: 46/46 pairs, 368/368 calls ok**
+  (`artifacts/struct_glm_v1`). Descriptives, no outcomes read: predicted FILE overlap barely
+  changes with the note (0.80 → 0.79; the note partitions inside shared files), predicted
+  SYMBOL overlap drops 0.25 → 0.12 with 27 distinct STRUCT_symbol values. STRUCT_symbol is
+  therefore the pre-declared primary structural score; STRUCT (file) is reported as a
+  secondary. `scripts/selector_eval.py` (replay evaluator for all policies incl. struct) is
+  ready; it runs once CPP finishes so no score is tuned on partial outcomes.
