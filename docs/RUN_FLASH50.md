@@ -380,3 +380,20 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
     still fails.
   - v1.1 pilot: 4/4 pairs scored, 36/36 calls ok (1 retried), no unknown verdicts, every
     verdict has evidence, comparison ids are opaque. 25/221 requirement quotes were dropped.
+- **2026-11-10 ~22:40: mechanism analysis + structural probe started (directions 2/3).**
+  - `scripts/adherence.py` (no API): parses both agents' patches and the note. Finding on
+    GLM + DeepSeek (533 trials): raw conflict is 0/124 when the two patches have no
+    overlapping hunks and ~70% when they do; the note lowers the overlapping-hunk rate by
+    16 pp for GLM (87→71) and 34 pp for DeepSeek (86→52), matching their Δ (8.7 vs 25.0).
+    File-level partition adherence is >88% for both, so the discriminating variable is
+    hunk-level overlap, not file ownership. mimo (interim) shows a third pattern: 29 trials
+    with no shared file and 0 successes (the note makes an agent stay out entirely).
+    Results: `results/adherence_<cell>.md/.jsonl`.
+  - `cg/probe_struct.py`: intended-edit probe (files/symbols each agent plans to touch, with
+    and without the note; k=2); STRUCT = predicted overlap reduction. Separate cache and
+    ledger; independent of the frozen cg.cpp protocol. Running for GLM on key N04 →
+    `artifacts/struct_glm_v1`.
+  - CPP v1.1 full GLM run started 22:20: 4 shards on N04, methods cpp+direct+matched (874
+    calls) → `~/Desktop/CollisionGuard-cpp/artifacts/cpp_glm_v1_1`.
+  - Standalone tests (both-alone column) started for GLM then DeepSeek on Docker,
+    `logs/standalone_glm_deepseek.log`; resumable.
