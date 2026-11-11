@@ -72,8 +72,12 @@ class Client:
                 with urllib.request.urlopen(req, timeout=600) as resp:
                     data = json.load(resp)
                     rec["cost_header"] = resp.headers.get("x-litellm-response-cost")
-                content = data["choices"][0]["message"]["content"]
+                content = data["choices"][0]["message"].get("content")
+                if not content:
+                    raise ValueError("empty content (reasoning consumed the token budget?)")
                 m = re.search(r"\{.*\}", content, re.S)
+                if not m:
+                    raise ValueError("no JSON object in content")
                 parsed = json.loads(m.group(0))
                 for k in ("files", "new_files", "symbols", "imports_touched"):
                     if not isinstance(parsed.get(k, []), list):
@@ -129,12 +133,13 @@ def main():
     ap.add_argument("--pairs", required=True); ap.add_argument("--model", required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--k", type=int, default=2)
+    ap.add_argument("--max-tokens", type=int, default=1500)
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     pairs = sorted((json.loads(l) for l in open(a.pairs) if l.strip()), key=lambda p: p["pair_id"])
     if a.limit:
         pairs = pairs[: a.limit]
-    settings = {"temperature": 0.4, "max_tokens": 1500, "reasoning_effort": "low"}
+    settings = {"temperature": 0.4, "max_tokens": a.max_tokens, "reasoning_effort": "low"}
     client = Client(out, a.model, settings)
     (out / "protocol.json").write_text(json.dumps({"version": VERSION, "system": SYSTEM, "settings": settings,
                                                    "model": a.model, "k": a.k}, indent=1))
