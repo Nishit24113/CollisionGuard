@@ -33,3 +33,7 @@ notes_v2/
 runtime/
 tmp/
 .pytest_cache/
+# CPP generated manifests contain task text / cached treatments; keep them local.
+data/cpp/
+artifacts/cpp*
+.venv-cpp/

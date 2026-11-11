@@ -1,0 +1,5 @@
+# API-based probes and replay only. No model server or GPU packages required.
+PyYAML>=6.0
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.3

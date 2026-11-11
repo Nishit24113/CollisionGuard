@@ -2,6 +2,17 @@
 
 CSE 572 (Fall 2026) group project. Code for running the CollisionGuard experiment on the [CooperBench](https://github.com/cooperbench/CooperBench) collaborative-coding benchmark.
 
+## Proposed-method experiments
+
+The additive `cg.cpp` runner implements **Counterfactual Plan Probing**: generate
+short implementation sketches with and without the exact cached coordination
+note, assess their requirement preservation and compatibility, and use the score
+difference to select pairs under a note quota. It reuses validated coding outcomes
+without changing the baseline runner. See [the implementation and run plan](docs/CPP_RUN_PLAN.md)
+for input validation, a four-pair pilot, Sol submission, baselines, and result replay.
+Install its lightweight dependencies with `pip install -r requirements-cpp.txt`;
+API-only probing does not require the baseline serving stack.
+
 ## Problem
 Two LLM coding agents can each complete their assigned task yet produce changes that **fail when combined** (e.g. both edit shared logic incompatibly). Predicting that a pair *will* conflict is not the same as knowing a short **coordination note** would *help*. CollisionGuard predicts, from the two task descriptions alone, **which task pairs benefit most from a coordination note before implementation**, and tests whether spending a fixed "note budget" on the highest-*benefit* pairs yields more successful integrations than spending it on the highest-*risk* pairs.
 
