@@ -510,3 +510,12 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
 - **Security note from J:** `OPENAI_API_KEY` is forwarded into task containers and some dspy
   tests print it, so agent trajectories can contain an Air key. Our cells' cglogs were
   checked for the N01–N10 key values (see below) before any sharing.
+- **2026-11-12 08:03, mimo-v2-6-flash COMPLETE: 276/276 valid, 0 missing (no per-trial time
+  limit).** Strict success 18.8% → 27.5%; raw conflict 60.9% → **5.8%**; clean-merge test
+  failures 7.2% → 34.1%; empty/failed patches 13.0% → **32.6%**. Paired Δ +8.7 pp, CI
+  [−3.4, +16.0], 12 improved / 5 worse. Mechanism: overlapping hunks 73.9% → 30.4% (−43 pp,
+  the largest reduction of any model) but a third of note-arm trials have an empty patch:
+  the strongest coordination-tax case. Standalone tests started (`logs/standalone_mimo.log`).
+  Tables: `results/mimo_flash_final_tables.md`, `results/adherence_air-mimov26flash-*.md`.
+- Queue: qwen36-35b-a3b smoke 8/8 valid, 15/16 patches → FULL run started 08:03 (9 shards,
+  no per-trial limit, queue cap 10 h) → `logs/q_qwen3635ba3b_flash_s{0..8}.log`.
