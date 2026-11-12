@@ -38,6 +38,8 @@ cg_env
 #   CG_KEYS_FILE=~/.config/collisionguard/air_keys CG_KEY_LABEL=VOYAGER_API_KEY_02 sbatch ...
 if [ -n "${CG_KEYS_FILE:-}" ]; then
   LBL="${CG_KEY_LABEL:-VOYAGER_API_KEY}"
+  # one key per array task: CG_KEY_LABELS="LBL_A LBL_B ..." (task k uses word k+1)
+  [ -n "${CG_KEY_LABELS:-}" ] && LBL=$(echo $CG_KEY_LABELS | cut -d" " -f$(( ${SLURM_ARRAY_TASK_ID:-0} + 1 )))
   OPENAI_API_KEY=$(awk -F= -v k="$LBL" '$1==k {sub(/^[^=]*=/,""); print; exit}' "$CG_KEYS_FILE")
   BASE_FROM_FILE=$(awk -F= '$1=="VOYAGER_BASE_URL" {sub(/^[^=]*=/,""); print; exit}' "$CG_KEYS_FILE")
   [ -n "$BASE_FROM_FILE" ] && CG_AIR_BASE="${CG_AIR_BASE:-$BASE_FROM_FILE}"
@@ -85,8 +87,10 @@ for ROLE in worker planner; do
 done
 
 # --- the experiment shard (notes first, then trials; resumable)
+# run in the background + wait, so the USR1 trap fires on time (bash defers traps until a foreground child exits)
 python -m cg.run_experiment --config "$CG_CONFIG" --shard "$SHARD" --num-shards "$NSH" \
-    ${CG_LIMIT:+--limit $CG_LIMIT} ${CG_REPS:+--reps $CG_REPS}
+    ${CG_LIMIT:+--limit $CG_LIMIT} ${CG_REPS:+--reps $CG_REPS} &
+wait $!
 RC=$?
 
 python -m cg.proxy_audit "$EXP_DIR" > "$EXP_DIR/proxy/audit_job${SLURM_JOB_ID:-local}.txt" 2>&1

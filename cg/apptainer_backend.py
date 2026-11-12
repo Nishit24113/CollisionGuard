@@ -141,7 +141,7 @@ class ApptainerBackend:
         name = f"{instance_prefix()}-eval-{uuid.uuid4().hex[:8]}"
         _ensure_gitconfig()
         r = subprocess.run(
-            ["apptainer", "instance", "start", "--fakeroot", "--writable-tmpfs", "--no-home",
+            ["apptainer", "instance", "start", "--fakeroot", "--ignore-fakeroot-command", "--writable-tmpfs", "--no-home",
              "--bind", f"{GITCONFIG}:/tmp/cg_gitconfig", art, name],
             capture_output=True, text=True)
         if r.returncode != 0:

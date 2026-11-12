@@ -44,6 +44,9 @@ def audit(exp: Path) -> tuple[dict, list[str]]:
     for h, v in (ws.get("extra_headers") or {}).items():
         p = lambda r, h=h, v=v: {k.lower(): x for k, x in (r.get("sent_obleth_headers") or {}).items()}.get(h.lower()) == str(v)
         checks[f"worker header {h}={v}"] = (frac(worker, p), all(map(p, worker)))
+    if ident.get("worker_strip_reasoning_history"):
+        p = lambda r: (r.get("request") or {}).get("n_reasoning_history") == 0
+        checks["worker reasoning history stripped"] = (frac(worker, p), all(map(p, worker)))
     pl = ident.get("planner") or {}
     if pl.get("reasoning_effort") and planner:
         p = lambda r: (r.get("request") or {}).get("reasoning_effort") == pl["reasoning_effort"]

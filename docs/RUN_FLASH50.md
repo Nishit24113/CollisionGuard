@@ -459,3 +459,38 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   CPP +4.4 [−0.5, +11.3]; probe-risk +4.4; direct −0.2; oracle +15.0; 0 harmed pairs for
   every probe-based policy. Files: `results/selector_deepseek.md`,
   `results/selector_deepseek_structfilled.md`, `artifacts/struct_*/scores.jsonl`.
+- **2026-11-08/11, J on ASU Sol: kimi, gpt-oss-120b, north-mini-code (final).** Full details
+  in `docs/team/INCIDENTS_J.md`. No existing hash changed. All five cells are complete or
+  stopped, and their small records are backed up and verified.
+  - **kimi** `b7a3ac7aec`: complete, 276/276 valid, 0 missing. Strict success 41.3% (57/138)
+    without the note vs 28.3% (39/138) with it. Δ −13.0 pp, repo-cluster CI [−25.3, −1.8],
+    LOO [−20.0, −10.8]. The note cuts conflicts (34.8% → 28.3%), but clean merges with
+    only one suite passing rise from 24.1% to 47.4%. Tables: `results/kimi_flash_tables.md`.
+  - **Sol fixes:**
+    - `--ignore-fakeroot-command` (go_chi Alpine images failed every patch write);
+    - one key per shard (`CG_KEY_LABELS`);
+    - the time-limit requeue trap never fired because bash waits for the foreground child.
+      It now runs in the background + `wait`. Kimi rep 0 had hit TIMEOUT, so it was
+      resubmitted; no recorded trial was lost.
+  - **gpt-oss** `33498baa5d` (300/300, 0% success) has two concrete causes, not the submit
+    sentinel. The graded patch is the agent's *pushed* git branch/PR (`submitted_patch`).
+    1. Replayed `reasoning_content` makes it give up and type the submit command as text.
+    2. `apply_patch`, its native edit tool, is absent: 52% of its commands, all exit 127. So
+       it never edits or pushes.
+
+    Both are fixed by new opt-in keys `strip_reasoning_history` and `provide_apply_patch`
+    (`cg/apply_patch.py`). Cell `air-gptoss-tools-flash__b06ce34dab`, rep 0 (100 trials,
+    92 eligible): still 0/46 vs 0/46. `apply_patch` now succeeds (860/1267 calls), but the
+    agents rarely commit and push (about 10 `git push` in 234 agents; most hit
+    `LimitsExceeded`), so 97.8% / 100% of patches are empty. **Stopped**; reps 1-2 not run
+    (shard 0 hit OOM at 33.5 GB, and the expected result is 0). The remaining gap is
+    protocol-following. Grading uncommitted work (auto-push) would change grading for one
+    model only, so it is left as a team decision. The strip-only cell `ce212f8d09` is stopped
+    (47 trials, 0 patches).
+  - **north-mini** `6110b437d1`: stopped. Air queue latency (p90 ~100 s, 900 s hangs)
+    pushes trials past 3600 s even at 2 shards. 5 valid, 10 missing.
+  - Tables: `results/sol_gptoss_northmini_tables.md` (includes `b06ce34dab`).
+  - **Key exposure:** `OPENAI_API_KEY` is forwarded into task containers, and some dspy
+    tests print it, so trajectories can contain an Air key (7 Kimi files). The scratch dirs
+    were made private, and the shared zip redacts keys. Check other cells' trajectories
+    before sharing them.

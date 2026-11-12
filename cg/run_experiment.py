@@ -259,6 +259,8 @@ def run_trial(ref: PairRef, cond: str, rep: int, attempt: int, note: NoteRecord 
     env["CG_INSTANCE_PREFIX"] = prefix
     env["CG_MERGE_UNION"] = "1" if ctx["merge_mode"] == "union" else "0"
     env["OPENAI_API_BASE"] = cfg["model"]["api_base"]
+    env["CG_STRIP_REASONING_HISTORY"] = "1" if cfg["model"].get("strip_reasoning_history") else "0"
+    env["CG_PROVIDE_APPLY_PATCH"] = "1" if cfg["model"].get("provide_apply_patch") else "0"
     t0 = time.time()
     _rc, timed_out = run_owned(cmd, env, int(cfg["experiment"].get("trial_timeout_s", 2400)),
                                prefix, exp_dir / "trial_logs" / f"{run_name}.log")
