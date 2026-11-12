@@ -494,3 +494,19 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
     tests print it, so trajectories can contain an Air key (7 Kimi files). The scratch dirs
     were made private, and the shared zip redacts keys. Check other cells' trajectories
     before sharing them.
+- **2026-11-12 01:40: Kimi-K2.7-Code FINAL (J, Sol): 276/276 valid, Δ −13.0 pp, CI
+  [−25.3, −1.8], 4 improved / 12 worse.** The note barely lowers conflicts (34.8 → 28.3%)
+  but doubles clean-merge test failures (18.8 → 40.6%), almost all "exactly one suite passes"
+  (24.1 → 47.4%). Reading under the GLM/DeepSeek decomposition: Kimi already localises its
+  edits (low baseline overlap, little for the note to remove) and the directives make one
+  agent under-implement → the coordination tax dominates. This is the harmed-model case the
+  hypothesis predicts. Needed from J: experiment folder (patches) for adherence/both-alone
+  on Kimi, then CPP/STRUCT replay (do the selectors avoid Kimi's 12 harmed pairs?).
+- **Model-run decision:** four standard-harness models are complete or finishing (GLM,
+  DeepSeek, Kimi, mimo) with effects spanning −13 to +25 pp. No further NEW models are
+  required for the mechanism or selector claims. Let the queue run qwen36 (smoke passed)
+  as a fifth; drop gemma4/qwen38/granite unless time allows. Priority moves to the control
+  conditions (K), Kimi mechanism + selector (J), devstral completion (N), CPP v2.
+- **Security note from J:** `OPENAI_API_KEY` is forwarded into task containers and some dspy
+  tests print it, so agent trajectories can contain an Air key. Our cells' cglogs were
+  checked for the N01–N10 key values (see below) before any sharing.
