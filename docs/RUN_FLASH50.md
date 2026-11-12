@@ -338,10 +338,134 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   Not attempted: the user asked for another small model finished by 22:00. That was
   infeasible, because even the fastest measured model needs about 4 h for 276 trials on 9
   keys.
-- **2026-11-08/09, J on ASU Sol: kimi, gpt-oss-120b, north-mini-code.** Full details in
-  `docs/team/INCIDENTS_J.md`. No existing hash changed.
-  - **kimi** `b7a3ac7aec`: rep 0 complete, reps 1-2 running. Interim strict success 37.9%
-    (50/132). Tables: `results/kimi_flash_interim_tables.md`.
+- **2026-11-09 21:5x: memory pressure in the mimo cell.** A mimo agent on dspy 8394 (trial
+  label cglocal-5de997-22d41757) spawned many Python multiprocessing workers (about 200 MB
+  each), using 8.7 of the 9.7 GiB Docker VM. Another trial's evaluation (outlines 1655
+  f7-f10, no note, rep 0) was then OOM-killed: classified `eval_oom` (infra) and retried, so
+  it is not counted as a coding failure. Containers have no per-container memory limit,
+  and we did not intervene: the agent's behaviour is part of the measured trial. With 9
+  concurrent trials, expect occasional eval_oom retries in this cell.
+- **2026-11-10 14:20: qwen36-35b-a3b smoke started on the one spare key (N04), alongside
+  mimo (user request: use idle keys if that does not slow mimo).** Machine load was low
+  (load 2.4 on 10 cores; containers using 0.4 GiB of 9.7). The 20 original keys still return
+  401. The smoke cell (`air-qwen3635ba3b-smoke__04becdb8c1`) is the queue's own gate cell:
+  when the queue reaches qwen36 after mimo, its smoke trials are already done and are
+  skipped. Log: `logs/q_qwen3635ba3b_smoke_s0.log`.
+- **2026-11-10 ~15:00: the Mac went to sleep again (unplugged, on battery).** mimo and the
+  qwen36 smoke test paused while it slept and resume on wake. Trials in flight have
+  sleep-inflated wall times.
+- **2026-11-10 18:35: clean restart after the afternoon sleep (user request).** The Mac had
+  slept on battery from about 16:30 to 18:30, so the in-flight trials had their network
+  calls cut. I stopped the queue, mimo (9 shards) and the qwen36 smoke test, moved
+  in-flight attempts to `cglogs_aborted/` (not recorded, so they rerun), then relaunched all
+  three with the same keys. Finished trials are kept and skipped; mimo resumes at 116/276
+  valid. Old logs: `*_pre1834.log`, `logs/queue_wait3.log`.
+- **2026-11-10 ~20:00: CPP (Counterfactual Plan Probing) set up on branch `research/cpp-v1`**,
+  in a separate worktree (`~/Desktop/CollisionGuard-cpp`) so the running cells are untouched.
+  - Patch `cpp_v1.patch` applied; the only conflict was `.gitignore` (kept both sides).
+    The 31 CPP tests pass.
+  - The importer needs per-row test flags. Our rows leave them null when tests do not
+    run, so `scripts/export_cpp_inputs.py` exports the normalized format from cg.aggregate's
+    strict label, plus the frozen note cache.
+  - The GLM audit reproduces 24/138 and 36/138, 46 pairs.
+  - `prepare` stopped on its treatment-identity check for the 6 cache-race trials. User
+    decision: export them as missing (`treatment_mismatch`). GLM note arm: 132 valid
+    (35 successes), 6 missing, so GLM is evaluated as an available cohort.
+  - `doctor` passed. Pilot: first 4 pairs, `--methods cpp` (36 calls), key N04.
+- **2026-11-10 ~20:45: CPP pilot results (mechanical only; coding outcomes not read).**
+  - v1 (exact quote grounding): 0/4 pairs scored. One non-exact requirement quote failed a
+    whole sketch; 17/86 quotes were non-exact, 7 of them whitespace-only.
+  - User decision: v1.1 (`config/cpp_v1_1.yaml`, protocol `d820d9f5…`) matches quotes after
+    collapsing whitespace and drops ungrounded requirement lines; a sketch with none left
+    still fails.
+  - v1.1 pilot: 4/4 pairs scored, 36/36 calls ok (1 retried), no unknown verdicts, every
+    verdict has evidence, comparison ids are opaque. 25/221 requirement quotes were dropped.
+- **2026-11-10 ~22:40: mechanism analysis + structural probe started (directions 2/3).**
+  - `scripts/adherence.py` (no API): parses both agents' patches and the note. Finding on
+    GLM + DeepSeek (533 trials): raw conflict is 0/124 when the two patches have no
+    overlapping hunks and ~70% when they do; the note lowers the overlapping-hunk rate by
+    16 pp for GLM (87→71) and 34 pp for DeepSeek (86→52), matching their Δ (8.7 vs 25.0).
+    File-level partition adherence is >88% for both, so the discriminating variable is
+    hunk-level overlap, not file ownership. mimo (interim) shows a third pattern: 29 trials
+    with no shared file and 0 successes (the note makes an agent stay out entirely).
+    Results: `results/adherence_<cell>.md/.jsonl`.
+  - `cg/probe_struct.py`: intended-edit probe (files/symbols each agent plans to touch, with
+    and without the note; k=2); STRUCT = predicted overlap reduction. Separate cache and
+    ledger; independent of the frozen cg.cpp protocol. Running for GLM on key N04 →
+    `artifacts/struct_glm_v1`.
+  - CPP v1.1 full GLM run started 22:20: 4 shards on N04, methods cpp+direct+matched (874
+    calls) → `~/Desktop/CollisionGuard-cpp/artifacts/cpp_glm_v1_1`.
+  - Standalone tests (both-alone column) started for GLM then DeepSeek on Docker,
+    `logs/standalone_glm_deepseek.log`; resumable.
+- **2026-11-10 23:25: structural probe complete for GLM: 46/46 pairs, 368/368 calls ok**
+  (`artifacts/struct_glm_v1`). Descriptives, no outcomes read: predicted FILE overlap barely
+  changes with the note (0.80 → 0.79; the note partitions inside shared files), predicted
+  SYMBOL overlap drops 0.25 → 0.12 with 27 distinct STRUCT_symbol values. STRUCT_symbol is
+  therefore the pre-declared primary structural score; STRUCT (file) is reported as a
+  secondary. `scripts/selector_eval.py` (replay evaluator for all policies incl. struct) is
+  ready; it runs once CPP finishes so no score is tuned on partial outcomes.
+- **2026-11-11 00:10: selector evaluation chain queued.** GLM CPP: 42/46 scored, 2 pairs
+  (jinja 1559 f4-f10, jinja 1621 f3-f5) failed 3 attempts on transient errors and are
+  resubmitted automatically when the shards finish; then `cg.cpp evaluate` (available
+  cohort, global + loro) and `scripts/selector_eval.py` (adds STRUCT) run. DeepSeek CPP
+  inputs prepared (`data/cpp/deepseek`, audit matches 131/126 valid, 7/12 missing, 0 race
+  trials); its structural probe started on N04 and its CPP run starts after GLM's chain.
+- **2026-11-11 01:00: GLM selector replay complete (46 pairs, available cohort, frozen
+  outcomes).** Primary operating point 25% global (11 notes): random 19.4%; CPP 21.7%
+  (+2.4 pp vs random, CI [−0.5, +6.4]); STRUCT (file-overlap reduction) 23.2% (+3.8,
+  CI [−1.6, +7.1]); direct forecast 15.9% (−3.4, CI [−5.0, −0.7]); matched 17.4%; risk
+  18.1%; similarity 18.8%; oracle 30.1% (+10.7). No training-free selector beats random
+  with an interval excluding zero; the direct LLM forecast is reliably WORSE than random.
+  CPP and STRUCT are the only policies with positive point estimates and 0 harmed pairs at
+  25%. At 50% every policy is within noise of random. Files: `results/selector_glm.md`,
+  `results/cpp_glm_{global,loro}_policy_results.csv`.
+- **2026-11-11 02:15: GLM standalone tests complete (568/568 features) → both-alone
+  decomposition (`scripts/bothalone.py`, `results/bothalone_air-glm-flash__4a2017a44b.md`).**
+  - Both features individually correct: 52.9% (no note) vs 49.3% (note); "neither correct"
+    rises 5.8% → 12.3% (coordination tax, now measured).
+  - Strict success GIVEN both-alone correct: 32.9% → 52.9%. Given not both-alone: 0% in both
+    arms (as it must be).
+  - Every clean-merge-but-tests-fail trial (18 + 39) is a CAPABILITY loss (≥1 feature fails
+    alone). Integration loss (both correct alone, merged tree fails) = 0/57. The merge step
+    never broke correct code; the note's only mechanism is conflict avoidance.
+  - About half of all raw conflicts (49/92 and 32/63) had both features correct: pure
+    coordination losses, the real target for a note.
+  DeepSeek standalone tests are running (same script applies when done).
+- DeepSeek CPP: 4 of the first 13 pairs unscored, mixed causes (5 gateway time-outs, 3
+  DeepSeek sketches that exhausted 4096 tokens on reasoning, 5 malformed assessor replies).
+  Not one systematic cause → no protocol change; resubmission pass at the end.
+- **2026-11-11 04:50: DeepSeek selector replay complete (44 pairs available cohort; CPP
+  46/46 scored after one resubmission pass; STRUCT still running, 23/46).** 25% global,
+  plan evaluator: CPP 31.8% vs random 25.9% → **+5.9 pp, CI [+0.8, +10.8]**; LORO scope
+  +4.9 [+1.1, +8.3]. Own evaluator (different tie-break): +4.4 [−0.5, +11.3]. Direct forecast
+  −0.2; similarity −2.5; probe risk +4.4 [−1.0, +7.6]; oracle +15.0. 0 harmed pairs for all.
+  CPP scores: five pairs at 1.0, one at 0.5, 32 at 0, eight negative → at quota 11 the last 5
+  slots are tie-broken, which is why the two evaluators differ. The tie-free statement is the
+  CPP>0 set (see next entry). Files: `results/selector_deepseek.md`,
+  `results/cpp_deepseek_{global,loro}_policy_results.csv`.
+- DeepSeek standalone tests complete → `results/bothalone_air-deepseek-flash__cff5174129.md`:
+  both-alone 64.1% → 55.6%; success given both-alone 28.6% → **80.0%**; clean-merge test
+  failures 100% capability loss (0/51 integration loss), same as GLM.
+- **2026-11-11 08:20: DeepSeek structural probe v1_1 (4096 tokens) ends at 42/46 after a
+  retry pass; 4 pairs (click 2800 f1-f3, f1-f7; jinja 1465 f2-f6, 1559 f1-f8) fail
+  repeatedly because DeepSeek exhausts the budget on reasoning.** STRUCT is NOT evaluated on
+  the 42-pair subset (would select an easier cohort). Instead v1_2 (identical except
+  max_tokens 8192) reruns ALL 46 pairs → `artifacts/struct_deepseek_v1_2`; v1_1 is kept.
+- **2026-11-11 17:30: DeepSeek STRUCT evaluated.** struct probe v1_2 (8192 tokens) scored 44/46
+  after a retry pass; click 2800 f1-f3 and jinja 1621 f2-f9 never returned a parseable plan
+  (read time-outs / reasoning exhaustion). Evaluated twice: strict (STRUCT "unavailable")
+  and with a DISCLOSED neutral score 0 for those 2 pairs (`--fill-missing`). 25% budget:
+  STRUCT (file) +3.6 pp vs random, CI [−2.5, +13.0]; STRUCT (symbol) +3.6 [−3.3, +11.3];
+  CPP +4.4 [−0.5, +11.3]; probe-risk +4.4; direct −0.2; oracle +15.0; 0 harmed pairs for
+  every probe-based policy. Files: `results/selector_deepseek.md`,
+  `results/selector_deepseek_structfilled.md`, `artifacts/struct_*/scores.jsonl`.
+- **2026-11-08/11, J on ASU Sol: kimi, gpt-oss-120b, north-mini-code (final).** Full details
+  in `docs/team/INCIDENTS_J.md`. No existing hash changed. All five cells are complete or
+  stopped, and their small records are backed up and verified.
+  - **kimi** `b7a3ac7aec`: complete, 276/276 valid, 0 missing. Strict success 41.3% (57/138)
+    without the note vs 28.3% (39/138) with it. Δ −13.0 pp, repo-cluster CI [−25.3, −1.8],
+    LOO [−20.0, −10.8]. The note cuts conflicts (34.8% → 28.3%), but clean merges with
+    only one suite passing rise from 24.1% to 47.4%. Tables: `results/kimi_flash_tables.md`.
   - **Sol fixes:**
     - `--ignore-fakeroot-command` (go_chi Alpine images failed every patch write);
     - one key per shard (`CG_KEY_LABELS`);
@@ -355,8 +479,18 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
        it never edits or pushes.
 
     Both are fixed by new opt-in keys `strip_reasoning_history` and `provide_apply_patch`
-    (`cg/apply_patch.py`). New cell `air-gptoss-tools-flash__b06ce34dab` started
-    2026-11-09 20:41. The strip-only cell `ce212f8d09` is stopped (47 trials, 0 patches).
+    (`cg/apply_patch.py`). Cell `air-gptoss-tools-flash__b06ce34dab`, rep 0 (100 trials,
+    92 eligible): still 0/46 vs 0/46. `apply_patch` now succeeds (860/1267 calls), but the
+    agents rarely commit and push (about 10 `git push` in 234 agents; most hit
+    `LimitsExceeded`), so 97.8% / 100% of patches are empty. **Stopped**; reps 1-2 not run
+    (shard 0 hit OOM at 33.5 GB, and the expected result is 0). The remaining gap is
+    protocol-following. Grading uncommitted work (auto-push) would change grading for one
+    model only, so it is left as a team decision. The strip-only cell `ce212f8d09` is stopped
+    (47 trials, 0 patches).
   - **north-mini** `6110b437d1`: stopped. Air queue latency (p90 ~100 s, 900 s hangs)
     pushes trials past 3600 s even at 2 shards. 5 valid, 10 missing.
-  - Tables for both: `results/sol_gptoss_northmini_tables.md`.
+  - Tables: `results/sol_gptoss_northmini_tables.md` (includes `b06ce34dab`).
+  - **Key exposure:** `OPENAI_API_KEY` is forwarded into task containers, and some dspy
+    tests print it, so trajectories can contain an Air key (7 Kimi files). The scratch dirs
+    were made private, and the shared zip redacts keys. Check other cells' trajectories
+    before sharing them.

@@ -1,18 +1,18 @@
-# J's run log and incidents (ASU Sol, 2026-11-08/09)
+# J's run log and incidents (ASU Sol, 2026-11-08/11)
 
 Cells run on Sol by J: kimi (`b7a3ac7aec`, J's own), plus gpt-oss-120b and north-mini-code,
-taken over from Rhythm on 2026-11-08 20:49. Results: `results/kimi_flash_interim_tables.md`,
+taken over from Rhythm on 2026-11-08 20:49. Results: `results/kimi_flash_tables.md`,
 `results/sol_gptoss_northmini_tables.md`. Code changes are listed at the end. **No existing
 config hash changed.**
 
 ## Summary
 
-| Cell | Hash | State (2026-11-09 21:00) | Strict success |
+| Cell | Hash | State (final, 2026-11-11) | Strict success (no note / note) |
 |---|---|---|---|
-| kimi-k2-7-code | `b7a3ac7aec` | rep 0 done, reps 1-2 running | interim 37.9% (50/132 eligible) |
+| kimi-k2-7-code | `b7a3ac7aec` | complete, 276/276 valid | 41.3% / 28.3%, Δ −13.0 pp [−25.3, −1.8] |
 | gpt-oss-120b | `33498baa5d` | complete | 0/276: harness problems (below) |
 | gpt-oss-120b, reasoning stripped | `ce212f8d09` | stopped at 47 trials | 0/47: `apply_patch` missing |
-| gpt-oss-120b, reasoning stripped + apply_patch | `b06ce34dab` | started 20:41 | none yet |
+| gpt-oss-120b, reasoning stripped + apply_patch | `b06ce34dab` | stopped after rep 0 (100 trials) | 0/46 / 0/46: agents rarely push |
 | north-mini-code | `6110b437d1` | stopped | 5 valid, 10 missing (Air latency) |
 
 ## Sol setup problems (fixed; no effect on results)
@@ -111,6 +111,19 @@ Rhythm's 2026-11-08 entry calls these cells harness-incompatible. Two correction
   add untracked files). Before, 0 could apply. Most of the 21 failures are hunks whose old
   lines are not in the clean file, because they were written after earlier edits.
 
+### Result of `b06ce34dab`: still 0, for a third reason
+
+- **Outcome:** rep 0, 100 trials, 92 eligible: 0/46 vs 0/46 strict success; 45/46 and
+  46/46 patches empty.
+- **What changed:** `apply_patch` now runs (860 of 1267 calls succeed) and the reasoning check
+  passes. But agents edit files and then run out of their 100 steps without `git commit` /
+  `git push`: about 10 pushes in 234 agents, most ending `LimitsExceeded`. Only pushed work
+  is graded.
+- **Decision:** stopped; reps 1-2 not run. Shard 0 hit OOM at 33.5 GB (32 GB requested), so
+  the dependent reps job was cancelled, and the expected result is still 0. What remains is
+  the model not following the submit protocol. Grading uncommitted work (auto-push) would
+  change grading for one model only, so it is a team decision, not a harness fix.
+
 **Comparability:** `b06ce34dab` gives gpt-oss an editing tool that other models don't use.
 This is the standard harness for gpt-oss, but report it next to that cell.
 
@@ -123,7 +136,7 @@ This is the standard harness for gpt-oss, but report it next to that cell.
 | gpt-oss `33498baa5d` | 773922/773923 | 05-08 |
 | north-mini `6110b437d1` | 773924/773925 (4 shards), then 793546/793548 (2 shards) | 09-12, then 09-10 |
 | gpt-oss `ce212f8d09` | 838341/838342 (cancelled) | 05-08 |
-| gpt-oss `b06ce34dab` | 858748/858749 | 05-08 |
+| gpt-oss `b06ce34dab` | 858748/858749 (never started), then 864040 (OOM on shard 0) / 864041 (cancelled) | 05-08 |
 
 Diagnostic key: 13, used only for the replays. Key 14 has not been used. Results live under
 `/scratch/jkarangi/collisionguard/experiments/`; small records are backed up to
@@ -144,3 +157,12 @@ verified.
   33498baa5d, north-mini 6110b437d1.
 - `config/air_gptoss_noreason_flash.yaml`, `config/air_gptoss_tools_flash.yaml` (new cells).
 - Tests: 42 pass.
+
+## Key exposure in trajectories
+
+- **What happened:** `OPENAI_API_KEY` is forwarded into task containers, and some dspy tests
+  print it. 7 Kimi trajectory files contain an Air key.
+- **Done:** the Sol dirs are now private (`chmod g-rwx,o-rwx`; they had been group-readable),
+  and the shared results zip redacts keys (verified: 0 left). Nothing on this branch contains
+  a key.
+- **For other cells:** check the trajectories before sharing them.

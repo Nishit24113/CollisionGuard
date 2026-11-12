@@ -1,6 +1,6 @@
 import json,sys,glob,random,collections,statistics as st
 from pathlib import Path
-E=Path(sys.argv[1]); H=json.load(open(E/'identity.json')).get('config_hash','')
+E=Path(sys.argv[1]); _ID=json.load(open(E/'identity.json')); H=_ID.get('config_hash',''); TO=(_ID.get('identity') or {}).get('trial_timeout_s')
 rows=[json.loads(l) for l in open(E/'dataset.jsonl') if l.strip()]
 allrows=[r for r in rows if not r["repo"].startswith("typst")]
 rows=[r for r in allrows if r["status"]=="ok"]
@@ -92,7 +92,7 @@ for r in allrows:
     if r["status"]!="ok" and k not in okk: miss[k]=r.get("error") or "infra"
 print("\n## T0 Coverage and missing trials (kept as recorded, not counted as failures)")
 print(f"Valid {len(rows)} / missing {len(miss)} (missing = all 3 attempts hit an infrastructure limit; "
-      "trial wall-time limit 3600 s per attempt, set in config/air_glm_flash.yaml).")
+      + (f"trial wall-time limit {TO} s per attempt)." if TO else "no per-trial wall-time limit)."))
 if miss:
     print("\n| Pair | Condition | Rep | Reason |\n|---|---|---|---|")
     for (p,c,rp),e in sorted(miss.items()): print(f"| {p} | {c} | {rp} | {e} |")
