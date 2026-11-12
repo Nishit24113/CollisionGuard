@@ -96,3 +96,14 @@ CPP verdicts are coarse (most pairs tie at 0). Full tables: `results/selector_*.
 | Selector results | `results/selector_glm.md`, `results/selector_deepseek*.md` |
 | Teaser figure | `results/teaser/collisionguard_teaser.png` |
 | Analysis scripts (no API needed) | `scripts/cell_tables.py`, `scripts/adherence.py`, `scripts/bothalone.py`, `scripts/selector_eval.py` |
+
+## 6. Who owns what (equal split: one primary model + one extra each, same pipeline)
+
+| Person | Primary model (full method pack) | Extra |
+|---|---|---|
+| Rhythm | GLM-5.3-Flash ✓, DeepSeek-V4.1-Flash ✓, mimo-v2-6-flash (finishing) | CPP v2 (graded verdicts, K=3) design + run; queue ops |
+| N | devstral2-123b | qwen36-35b-a3b steps 2–4 (trials run on Rhythm's queue) |
+| J | Kimi-K2.7-Code | cross-model harm analysis; gpt-oss closure |
+| K | MiniMax-M3 | control conditions on GLM (peer-info / generic note) |
+
+The pipeline every model goes through is `METHOD_PACK.md`; your assignment is `TASKS_<initial>.md`.
