@@ -519,3 +519,11 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   Tables: `results/mimo_flash_final_tables.md`, `results/adherence_air-mimov26flash-*.md`.
 - Queue: qwen36-35b-a3b smoke 8/8 valid, 15/16 patches → FULL run started 08:03 (9 shards,
   no per-trial limit, queue cap 10 h) → `logs/q_qwen3635ba3b_flash_s{0..8}.log`.
+- **2026-11-12 10:45: mimo selector replay.** CPP scored 45/46 after two resubmission passes;
+  jinja 1559 f6-f9 never produced a valid sketch (mimo breaks the required JSON format often:
+  112/962 calls failed, 49 "invalid requirement record", 17 "unbounded lists", 11 empty
+  content). The plan's strict `evaluate` therefore refuses; `selector_eval.py` was run with a
+  DISCLOSED neutral score 0 for that pair. 25% budget, uplift vs random: CPP +3.7 [−0.2, +6.4]
+  (2 harmed), STRUCT +3.0 [−0.9, +7.7] (1 harmed), matched +3.0, direct +0.1, risk +0.1,
+  similarity +0.1, oracle +11.0. STRUCT 46/46 with no retries. Files: `results/selector_mimo.md`,
+  `artifacts/struct_mimo_v1/scores.jsonl`.
