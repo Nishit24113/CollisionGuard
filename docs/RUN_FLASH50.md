@@ -451,3 +451,11 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   repeatedly because DeepSeek exhausts the budget on reasoning.** STRUCT is NOT evaluated on
   the 42-pair subset (would select an easier cohort). Instead v1_2 (identical except
   max_tokens 8192) reruns ALL 46 pairs → `artifacts/struct_deepseek_v1_2`; v1_1 is kept.
+- **2026-11-11 17:30: DeepSeek STRUCT evaluated.** struct probe v1_2 (8192 tokens) scored 44/46
+  after a retry pass; click 2800 f1-f3 and jinja 1621 f2-f9 never returned a parseable plan
+  (read time-outs / reasoning exhaustion). Evaluated twice: strict (STRUCT "unavailable")
+  and with a DISCLOSED neutral score 0 for those 2 pairs (`--fill-missing`). 25% budget:
+  STRUCT (file) +3.6 pp vs random, CI [−2.5, +13.0]; STRUCT (symbol) +3.6 [−3.3, +11.3];
+  CPP +4.4 [−0.5, +11.3]; probe-risk +4.4; direct −0.2; oracle +15.0; 0 harmed pairs for
+  every probe-based policy. Files: `results/selector_deepseek.md`,
+  `results/selector_deepseek_structfilled.md`, `artifacts/struct_*/scores.jsonl`.

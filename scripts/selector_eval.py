@@ -75,9 +75,16 @@ def main():
     ap.add_argument("--budgets", nargs="+", type=float, default=[0.10, 0.25, 0.50])
     ap.add_argument("--policies", nargs="+", default=["similarity", "risk", "direct", "matched", "cpp", "note_only", "no_gate", "k1", "struct", "struct_symbol", "struct_risk", "oracle"])
     ap.add_argument("--boot", type=int, default=10000); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--fill-missing", nargs="*", default=[], help="policies whose unscored pairs get a neutral score 0 (disclosed in output)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rates, scores, pairs = load(a)
+    filled = {}
+    for pol in a.fill_missing:
+        miss = [p for p in rates if pol not in scores.get(p, {})]
+        for p in miss:
+            scores[p][pol] = 0.0
+        filled[pol] = miss
     n = len(rates); repos = collections.defaultdict(list)
     for p in rates:
         repos[p.split("/")[0]].append(p)
@@ -108,6 +115,9 @@ def main():
             harmed = sum(1 for p in sel if rates[p]["note"] < rates[p]["no_note"])
             L.append(f"| {pol} | {100*v:.1f} | {100*(v-rnd):+.1f} | [{100*diffs[int(0.025*a.boot)]:+.1f}, {100*diffs[int(0.975*a.boot)-1]:+.1f}] | {100*(v-ov):+.1f} | {harmed} |")
         L.append("")
+    for pol, miss in filled.items():
+        L.append(f"NOTE: {pol}: {len(miss)} unscored pair(s) given neutral score 0: {', '.join(miss) or 'none'}")
+    L.append("")
     cov = {pol: sum(pol in scores.get(p, {}) for p in rates) for pol in a.policies}
     L += ["## Score coverage (pairs with a score)", "", "| Policy | Pairs |", "|---|---|"] + [f"| {k} | {v}/{n} |" for k, v in cov.items()]
     Path(a.out).write_text("\n".join(L) + "\n"); print("\n".join(L))

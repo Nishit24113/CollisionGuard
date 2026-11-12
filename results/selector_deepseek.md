@@ -57,6 +57,7 @@ Value = mean over pairs of the observed note-arm rate if selected else the no-no
 | struct_risk | — | — | — | — | not scored for every pair |
 | oracle | 44.7 | +12.5 | [+8.1, +18.1] | +0.0 | 0 |
 
+
 ## Score coverage (pairs with a score)
 
 | Policy | Pairs |
@@ -69,7 +70,7 @@ Value = mean over pairs of the observed note-arm rate if selected else the no-no
 | note_only | 44/44 |
 | no_gate | 44/44 |
 | k1 | 44/44 |
-| struct | 25/44 |
-| struct_symbol | 25/44 |
-| struct_risk | 25/44 |
+| struct | 42/44 |
+| struct_symbol | 42/44 |
+| struct_risk | 42/44 |
 | oracle | 44/44 |
