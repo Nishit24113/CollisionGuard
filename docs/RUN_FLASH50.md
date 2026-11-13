@@ -538,3 +538,10 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
 - **2026-11-12 19:08: queue auto-advanced to glm-5-3 (full GLM-5, not flash) — 9-shard full
   run started.** This is beyond the user's "qwen36 as a fifth, drop the rest" steer; flagged
   for a keep/stop decision. caffeinate had lapsed and a clamshell sleep occurred 18:21; restarted.
+- **2026-11-12 22:10: CPP v2 (graded 0-1 verdicts + K=3) on DeepSeek — the significance result.**
+  New protocol `config/cpp_v2.yaml` (binary v1.1 untouched). 45/46 pairs scored (jinja 1559
+  f4-f8 failed 3 resubmit passes — persistent DeepSeek JSON-format failure; given a DISCLOSED
+  neutral 0). Scores now span 42 distinct values in [-0.22, +0.41] vs v1.1's 5 values clustered
+  at 0/±1. **25% budget: graded CPP +5.9 pp vs random, CI [+0.7, +11.1], 0 harmed** (v1.1 was
+  +4.4 [-0.5, +11.3], crossed zero). The grading breaks the ties that blocked significance.
+  Files: `results/selector_deepseek_v2.md`, `artifacts/cpp_deepseek_v2*`.
