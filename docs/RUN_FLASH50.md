@@ -527,3 +527,14 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   (2 harmed), STRUCT +3.0 [−0.9, +7.7] (1 harmed), matched +3.0, direct +0.1, risk +0.1,
   similarity +0.1, oracle +11.0. STRUCT 46/46 with no retries. Files: `results/selector_mimo.md`,
   `artifacts/struct_mimo_v1/scores.jsonl`.
+- **2026-11-12 ~18:00, mimo both-alone decomposition** (`results/bothalone_air-mimov26flash-flash__5de9970a7d.md`):
+  clean-merge test failures are 100% capability loss (no note) and 97.9% (note) — one note-arm
+  integration loss (outlines 1655 f7-f10, where the note made A's patch depend on B), the only
+  non-zero integration loss across GLM/DeepSeek/mimo. Confirms the "no integration loss" finding.
+- **2026-11-12 18:04, qwen36-35b-a3b stopped by the queue's 10 h cap: 254/276 valid, 0 missing.**
+  Strict success 14.8% → 15.9% (Δ +2.2 pp, CI [−6.8, +9.4]), conflicts 63.3% → 48.4%. A fifth
+  model with a flat/weak effect. Tables: `results/qwen3635ba3b_flash_final_tables.md`. Partial
+  (22 trials short at the cap); report with that caveat.
+- **2026-11-12 19:08: queue auto-advanced to glm-5-3 (full GLM-5, not flash) — 9-shard full
+  run started.** This is beyond the user's "qwen36 as a fifth, drop the rest" steer; flagged
+  for a keep/stop decision. caffeinate had lapsed and a clamshell sleep occurred 18:21; restarted.
