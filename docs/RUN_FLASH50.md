@@ -545,3 +545,9 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   at 0/±1. **25% budget: graded CPP +5.9 pp vs random, CI [+0.7, +11.1], 0 harmed** (v1.1 was
   +4.4 [-0.5, +11.3], crossed zero). The grading breaks the ties that blocked significance.
   Files: `results/selector_deepseek_v2.md`, `artifacts/cpp_deepseek_v2*`.
+- **2026-11-12 22:51: qwen36 both-alone decomposition** (`results/bothalone_air-qwen3635ba3b-flash__04becdb8c1.md`).
+  Completes the five-model pack. Both-correct-alone 49.2% → 31.0% (note), "neither" 14.8% →
+  19.8% — qwen36 shows the coordination tax clearly (both-alone drops 18 pp with the note),
+  consistent with its flat net effect (+2.2 pp). Clean-merge test failures 100% capability
+  loss, 0 integration loss (41/41) — the no-integration-loss finding now holds on all five
+  models (GLM, DeepSeek, mimo, qwen36; Kimi pending from J).
