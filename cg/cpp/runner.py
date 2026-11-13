@@ -22,8 +22,8 @@ def protocol_hash(config):
 
 def plan_run(pairs,config,methods):
     k=int(config.get("k",2))
-    if k not in {1,2}:
-        raise ValueError("CPP v1 supports K=1 or K=2 only")
+    if k not in {1,2,3}:
+        raise ValueError("CPP supports K=1, K=2 or K=3")
     per={"cpp":4*k+1,"direct":1,"matched":4*k+1}
     if not methods or set(methods)-set(per) or len(set(methods))!=len(methods):
         raise ValueError("Methods are cpp, direct, matched")
