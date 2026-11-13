@@ -21,7 +21,8 @@ def load_config(path):
     config=yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     for field in ("api_base","api_key_env","assessor_model","probe_settings","assessor_settings"):
         if field not in config:raise ValueError(f"Config missing {field}")
-    if int(config.get("k",2)) not in {1,2}:raise ValueError("K must be 1 or 2")
+    if int(config.get("k",2)) not in {1,2,3}:raise ValueError("K must be 1, 2 or 3")
+    if config.get("grading","binary") not in {"binary","graded"}:raise ValueError("grading must be binary or graded")
     return config
 
 

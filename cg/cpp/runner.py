@@ -60,11 +60,12 @@ def run_pair(pair,config,client,methods=("cpp",),order_seed=0):
                         ["plan",arm,agent,index],config["probe_settings"],
                         lambda text,task=task:validate_plan(text,task,config.get("quote_grounding","exact")))
                     plans[arm,agent,index]=value;rr.append(receipt)
-        messages,mapping=blinded_batch(pair,plans,k,order_seed)
+        graded=config.get("grading","binary")=="graded"
+        messages,mapping=blinded_batch(pair,plans,k,order_seed,graded)
         judged,receipt=call(config["assessor_model"],messages,["assess",order_seed],
-            config["assessor_settings"],lambda text:validate_assessments(text,mapping))
+            config["assessor_settings"],lambda text:validate_assessments(text,mapping,graded))
         rr.append(receipt)
-        results["cpp"]=score_assessments(judged,mapping)
+        results["cpp"]=score_assessments(judged,mapping,graded)
         receipts["cpp"]=rr
         atomic_json(client.out/"assessments"/(digest([identity,"cpp"])+".json"),
                     {"identity":identity,"anonymous_id_mapping":mapping,"assessments":judged})

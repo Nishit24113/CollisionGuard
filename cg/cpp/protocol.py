@@ -110,7 +110,29 @@ def plan_messages(pair, agent, arm):
             {"role":"user","content":json.dumps(payload,ensure_ascii=False)}]
 
 
-def blinded_batch(pair, plans, k, order_seed=0):
+JUDGE_SYSTEM_GRADED = """Assess compatibility of proposed implementation sketches, not executable code.
+You have the two original tasks and anonymous candidate sketch pairs; no repository or tests.
+Evaluate every comparison independently. Do not infer how a sketch was generated.
+For each comparison, give three scores in [0,1]:
+  requirements_a: fraction of task A's explicit requirements the sketch still covers
+    (coverage obtained by dropping a requirement lowers this score).
+  requirements_b: same for task B.
+  compatibility: degree to which the two sketches' interfaces, representations, dependencies
+    and write responsibilities can coexist with no further negotiation (1 = fully, 0 = direct conflict).
+Use the full range, not just 0 and 1; reflect genuine uncertainty in the number. Return only JSON:
+{\"assessments\":[{\"id\":\"...\",\"requirements_a\":{\"score\":0.0,\"evidence\":\"...\"},
+\"requirements_b\":{\"score\":0.0,\"evidence\":\"...\"},\"compatibility\":{\"score\":0.0,\"evidence\":\"...\"}}]}.
+Return each requested id exactly once. Evidence under 35 words, referring to task requirements
+and/or the supplied sketch decisions."""
+
+
+def _judge_messages(payload, graded):
+    system = JUDGE_SYSTEM_GRADED if graded else JUDGE_SYSTEM
+    return [{"role":"system","content":system},
+            {"role":"user","content":json.dumps(payload,ensure_ascii=False)}]
+
+
+def blinded_batch(pair, plans, k, order_seed=0, graded=False):
     items, mapping = [], {}
     for arm in ("no_note","note"):
         for a,b in itertools.product(range(k),repeat=2):
@@ -119,12 +141,11 @@ def blinded_batch(pair, plans, k, order_seed=0):
             mapping[identifier]=(arm,a,b)
     random.Random(digest([pair.input_hash,order_seed])).shuffle(items)
     payload={"task_a":pair.task_a,"task_b":pair.task_b,"comparisons":items}
-    messages=[{"role":"system","content":JUDGE_SYSTEM},
-              {"role":"user","content":json.dumps(payload,ensure_ascii=False)}]
+    messages=_judge_messages(payload, graded)
     return messages,mapping
 
 
-def validate_assessments(text, identifiers):
+def validate_assessments(text, identifiers, graded=False):
     value=json_object(text)
     if set(value)!={"assessments"} or not isinstance(value["assessments"],list):
         raise ValueError("Invalid assessor response")
@@ -137,10 +158,19 @@ def validate_assessments(text, identifiers):
         seen.add(item["id"])
         for key in ("requirements_a","requirements_b","compatibility"):
             verdict=item[key]
-            if not isinstance(verdict,dict) or set(verdict)!={"status","evidence"}:
-                raise ValueError("Invalid three-state verdict")
-            if verdict["status"] not in {"pass","fail","unknown"}:
-                raise ValueError("Unsupported verdict")
+            if not isinstance(verdict,dict):
+                raise ValueError("Invalid verdict")
+            if graded:
+                if set(verdict)!={"score","evidence"}:
+                    raise ValueError("Invalid graded verdict")
+                sc=verdict["score"]
+                if not isinstance(sc,(int,float)) or isinstance(sc,bool) or not (0.0<=sc<=1.0):
+                    raise ValueError("Score must be a number in [0,1]")
+            else:
+                if set(verdict)!={"status","evidence"}:
+                    raise ValueError("Invalid three-state verdict")
+                if verdict["status"] not in {"pass","fail","unknown"}:
+                    raise ValueError("Unsupported verdict")
             if not isinstance(verdict["evidence"],str) or not verdict["evidence"].strip():
                 raise ValueError("Verdict requires evidence or an explanation of uncertainty")
     if seen != set(identifiers):
@@ -148,13 +178,17 @@ def validate_assessments(text, identifiers):
     return value
 
 
-def score_assessments(value,mapping):
+def score_assessments(value,mapping,graded=False):
     by_arm={"no_note":[],"note":[]}
     for item in value["assessments"]:
         arm,a,b=mapping[item["id"]]
-        statuses=[item[key]["status"] for key in ("requirements_a","requirements_b","compatibility")]
-        by_arm[arm].append({"a":a,"b":b,"g":int(all(s=="pass" for s in statuses)),
-                            "compat":int(statuses[2]=="pass"),"unknown":int("unknown" in statuses)})
+        if graded:
+            sa,sb,sc=[float(item[key]["score"]) for key in ("requirements_a","requirements_b","compatibility")]
+            by_arm[arm].append({"a":a,"b":b,"g":sa*sb*sc,"compat":sc,"unknown":0})
+        else:
+            statuses=[item[key]["status"] for key in ("requirements_a","requirements_b","compatibility")]
+            by_arm[arm].append({"a":a,"b":b,"g":int(all(s=="pass" for s in statuses)),
+                                "compat":int(statuses[2]=="pass"),"unknown":int("unknown" in statuses)})
     def mean(arm,key):
         return sum(item[key] for item in by_arm[arm])/len(by_arm[arm])
     q0,q1=mean("no_note","g"),mean("note","g")

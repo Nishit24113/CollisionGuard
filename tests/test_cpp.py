@@ -353,3 +353,32 @@ class QuoteGroundingV11(unittest.TestCase):
         from cg.cpp.protocol import validate_plan
         with self.assertRaises(ValueError):
             validate_plan(self._plan(["nothing like the task"]), "Add a parameter.", "whitespace_drop")
+
+
+class GradedV2(unittest.TestCase):
+    def _mk(self, ids, scores):
+        import json as _j
+        return _j.dumps({"assessments":[{"id":i,
+            "requirements_a":{"score":s[0],"evidence":"e"},
+            "requirements_b":{"score":s[1],"evidence":"e"},
+            "compatibility":{"score":s[2],"evidence":"e"}} for i,s in zip(ids,scores)]})
+
+    def test_graded_validate_and_score(self):
+        from cg.cpp.protocol import validate_assessments, score_assessments
+        ids=["x","y"]; mapping={"x":("no_note",0,0),"y":("note",0,0)}
+        txt=self._mk(ids,[(1.0,1.0,0.5),(0.8,0.9,1.0)])
+        validate_assessments(txt,set(ids),graded=True)
+        import json; sc=score_assessments(json.loads(txt),mapping,graded=True)
+        self.assertAlmostEqual(sc["q_no_note"],0.5)          # 1*1*0.5
+        self.assertAlmostEqual(sc["q_note"],0.72)            # .8*.9*1
+        self.assertAlmostEqual(sc["cpp"],0.22)
+
+    def test_graded_rejects_out_of_range(self):
+        from cg.cpp.protocol import validate_assessments
+        with self.assertRaises(ValueError):
+            validate_assessments(self._mk(["x"],[(1.2,1.0,1.0)]),{"x"},graded=True)
+
+    def test_binary_still_rejects_score_field(self):
+        from cg.cpp.protocol import validate_assessments
+        with self.assertRaises(ValueError):
+            validate_assessments(self._mk(["x"],[(1.0,1.0,1.0)]),{"x"},graded=False)
