@@ -33,3 +33,6 @@ notes_v2/
 runtime/
 tmp/
 .pytest_cache/
+results/teaser/node_modules/
+results/teaser/package*.json
+results/teaser/*.pdf
