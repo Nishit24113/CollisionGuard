@@ -551,3 +551,11 @@ Started 2026-11-08. Recorded before any full-flash outcome existed.
   consistent with its flat net effect (+2.2 pp). Clean-merge test failures 100% capability
   loss, 0 integration loss (41/41) — the no-integration-loss finding now holds on all five
   models (GLM, DeepSeek, mimo, qwen36; Kimi pending from J).
+
+- **2026-11-17, N: devstral FINAL as a no-limit cell (`air-devstral-flash__bb235c308d`).** Supersedes
+  the 3600s cell `c3b6333de0` (which carried an off-protocol 10800s rerun). `trial_timeout_s: 0`
+  (mirrors qwen36) via `config/air_devstral_flash_nolimit.yaml`; go_chi fakeroot fix merged. 276 valid /
+  0 missing. Strict success 7.2% -> 9.4%, paired Δ +2.2 pp [-3.9, +8.1], improved 6 / worse 3 / tied 37.
+  Overlapping-hunk rate 55.8% -> 54.3% (small reduction -> small effect); conflict 0% without overlap
+  (0/108) vs 76% with (116/152); engagement unchanged (empty 38.4% both arms). Results:
+  `results/devstral_flash_final_tables.md`, `results/adherence_air-devstral-flash__bb235c308d.md`.
