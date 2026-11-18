@@ -36,3 +36,10 @@ tmp/
 results/teaser/node_modules/
 results/teaser/package*.json
 results/teaser/*.pdf
+docs/paper/pg-*.jpg
+docs/paper/*.aux
+docs/paper/*.log
+docs/paper/*.bbl
+docs/paper/*.blg
+docs/paper/*.out
+docs/paper/collisionguard.bib
