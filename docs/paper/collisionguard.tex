@@ -142,7 +142,7 @@ implement its feature.
 Figure~\ref{fig:effects} and Table~\ref{tab:effect} give the headline. The note's paired
 effect ranges from $+25.0\pp$ for DeepSeek-V4.1-Flash and $+8.7\pp$ for GLM-5.3-Flash (both
 intervals above zero) down to a \emph{significant} $-13.0\pp$ for Kimi-K2.7-Code, the strongest
-baseline coder. mimo and qwen3 are positive but not significant; MiniMax (partial) is flat.
+baseline coder. mimo, qwen3, and devstral2-123b are positive but not significant; MiniMax (partial) is flat.
 gpt-oss-120b scored 0 in both arms under this harness---it replays its own reasoning and edits
 with an unsupported \texttt{apply\_patch} format, never producing a usable patch---so it
 measures harness incompatibility, not coordination, and is excluded from the note-effect
@@ -165,6 +165,7 @@ DeepSeek-V4.1-Flash & 18.3$\rightarrow$46.8 & $+25.0$ $[16.1,36.2]$ & 11$\righta
 GLM-5.3-Flash & 17.4$\rightarrow$26.1 & $+8.7$ $[2.7,13.3]$ & 10$\rightarrow$16\\
 mimo-v2-6-flash & 18.8$\rightarrow$27.5 & $+8.7$ $[-3.4,16.0]$ & 11$\rightarrow$19\\
 qwen3-6-35B-A3B & 14.8$\rightarrow$15.9 & $+2.2$ $[-6.8,9.4]$ & 9$\rightarrow$10\\
+devstral2-123b & 7.2$\rightarrow$9.4 & $+2.2$ $[-3.9,8.1]$ & 9$\rightarrow$11\\
 Kimi-K2.7-Code & 41.3$\rightarrow$28.3 & $-13.0$ $[-25.3,-1.8]$ & 22$\rightarrow$20\\
 MiniMax-M3 & 9.1$\rightarrow$9.1 & $0.0$ & ---\\\bottomrule
 \end{tabularx}
@@ -287,6 +288,28 @@ directly comparable, and the note also conveys information about the peer's task
 information-matched control (planned) will separate from the coordination directives. All
 configurations, manifests, per-attempt ledgers, cached notes, analysis scripts, and the
 selector probes are released so every number here can be regenerated.
+
+\section{Remaining Work and Task Ownership}
+Table~\ref{tab:todo} lists the work still outstanding for the final study and the team member
+responsible for each item. The six-model note effect, the edit-overlap mechanism, the
+standalone decomposition, and a first graded selector result are complete; the remaining items
+extend the selector across all models, add the information-matched controls a reviewer will
+expect, and finish the two partial panels.
+
+\begin{table}[t]\centering\small
+\caption{Outstanding tasks and owners for the final report.}
+\label{tab:todo}
+\begin{tabularx}{\columnwidth}{@{}Yll@{}}\toprule
+Task & Owner & Status\\\midrule
+Graded selector (CPP$_g$) on GLM and mimo; pooled cross-model estimate & Rhythm & pending\\
+devstral standalone + both-alone; devstral and qwen3 selector probes & Nishit & pending\\
+Kimi standalone, both-alone, and edit-overlap analysis & Jash & pending\\
+Cross-model harmed-pair / selector-safety table & Jash & pending\\
+Complete MiniMax-M3 to the full 276-trial panel & Krish & in progress\\
+Control conditions: peer-info note and generic same-length note (on GLM) & Krish & not started\\
+Information-matched ablation and improved/worsened trajectory audit & All & future\\\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Conclusion}
 A short pre-coding note helps parallel coding agents integrate exactly to the extent that it
