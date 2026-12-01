@@ -43,3 +43,4 @@ docs/paper/*.bbl
 docs/paper/*.blg
 docs/paper/*.out
 docs/paper/collisionguard.bib
+site/_preview.png
