@@ -21,7 +21,16 @@ Arizona State University · CSE 572 Data Mining · Fall 2026
 
 </div>
 
-## Overview
+<p align="center">
+  <a href="#abstract">Abstract</a> ·
+  <a href="#key-results">Results</a> ·
+  <a href="#how-it-works">Method</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#author-contributions">Contributions</a> ·
+  <a href="#citation">Citation</a>
+</p>
+
+## Abstract
 
 Two coding agents each implement a different feature of the same repository, in separate
 containers, without talking to each other. Their patches must apply, merge with a raw
@@ -133,6 +142,26 @@ vLLM serving) are not needed for the main pipeline.
   coding failures.
 - Notes are generated once per pair and cached in `results/flash50_notes/`.
 - CooperBench is pinned exactly (`config/pins.yaml`, checked by `python -m cg.provenance --check`).
+
+## Author contributions
+
+Roles follow the CSE 572 team roles; contributions are taken from the commit history and the
+team task files in `docs/team/`.
+
+| Author | Role | Contributions |
+|---|---|---|
+| **Rhythm Arya** | Project lead, experiment architect | Baselines-first pipeline with the strict evaluator and ASU AI-gateway runs; GLM-5.3, DeepSeek-V4.1, mimo-v2.6 and qwen3.6 cells; edit-overlap and both-alone mechanism analyses; CollisionGuard selector (CPP v1.1 and graded v2, STRUCT probe) and replay evaluator; paper draft, slide deck and teaser figures; team method pack and task split |
+| **Nishit Patel** | Software architect, data | Original CooperBench integration and Slurm + Apptainer harness; Gaudi (HPU) runner and flash_v3 pilot with 300 raw trial rows; `cg.report`, union-merge and per-trial timeout tooling; devstral2-123B cell |
+| **Jash Karangiya** | HPC runs, analysis, documentation | Kimi-K2.7-Code, gpt-oss-120b and north-mini cells on ASU Sol, with Sol and gpt-oss harness fixes; found and contained an API-key exposure in trajectories; Kimi edit-overlap analysis; cross-model harmed-pair / selector-safety analysis; oral-check narration; repository documentation |
+| **Krish Patel** | Model runs, controls | MiniMax-M3 cell on ASU Sol (raw trials, final tables, run log, analysis script); control conditions on GLM (peer-info and generic same-length notes, in progress) |
+
+All authors contributed to the proposal, progress report and final report.
+
+## Acknowledgements
+
+Experiments ran on ASU Research Computing's Sol cluster with models served through the ASU AI
+gateway. We thank the CooperBench authors for releasing the benchmark, task images and hidden
+test suites.
 
 ## Citation
 
