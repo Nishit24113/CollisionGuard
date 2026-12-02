@@ -48,3 +48,9 @@ site/_preview.png
 data/cpp/
 artifacts/cpp*
 .venv-cpp/
+
+# secrets and local agent config
+.env
+*.env
+*.key
+.claude/

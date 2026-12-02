@@ -129,13 +129,12 @@ config/             frozen cell configs (the config hash names the experiment)
 scripts/            Slurm jobs and analysis: cell_tables, adherence, bothalone, selector_eval
 results/            per-model tables, mechanism analyses, selector replays (see results/README.md)
 artifacts/          STRUCT probe scores per model
-docs/               runbooks, run log, paper, team method pack (see docs/README.md)
+docs/               paper, figures and logos
 site/               static project page
 tests/              model-free unit tests
 ```
 
-The CPP selector is `cg/cpp/` (`python -m cg.cpp`, extra deps in `requirements-cpp.txt`);
-its run plan is [`docs/CPP_RUN_PLAN.md`](docs/CPP_RUN_PLAN.md).
+The CPP selector is `cg/cpp/` (`python -m cg.cpp`, extra deps in `requirements-cpp.txt`).
 
 ## Getting started
 
@@ -156,16 +155,14 @@ python scripts/adherence.py   experiments/<cell>      # edit overlap -> conflict
 python scripts/bothalone.py   experiments/<cell>      # needs cg.standalone output first
 ```
 
-Running new trials needs ASU Sol (Slurm + Apptainer) and an ASU AI gateway key. Follow
-[`docs/SOL_RUNBOOK.md`](docs/SOL_RUNBOOK.md); the per-model pipeline is
-[`docs/team/METHOD_PACK.md`](docs/team/METHOD_PACK.md). Keys stay in the shell, never in files.
+Running new trials needs ASU Sol (Slurm + Apptainer) and an ASU AI gateway key. The Slurm
+jobs are in `scripts/`. Keys stay in the shell, never in files.
 
 `requirements-analysis.txt` (learned baselines) and `requirements-cuda.txt` (optional local
 vLLM serving) are not needed for the main pipeline.
 
 ## Reproducibility
 
-- Every decision and incident is logged with a date in [`docs/RUN_FLASH50.md`](docs/RUN_FLASH50.md).
 - Infrastructure failures (time-outs, evaluator crashes) are recorded as missing, never as
   coding failures.
 - Notes are generated once per pair and cached in `results/flash50_notes/`.
@@ -173,8 +170,7 @@ vLLM serving) are not needed for the main pipeline.
 
 ## Author contributions
 
-Roles follow the CSE 572 team roles; contributions are taken from the commit history and the
-team task files in `docs/team/`.
+Roles follow the CSE 572 team roles; contributions are taken from the commit history.
 
 | Author | Role | Contributions |
 |---|---|---|
