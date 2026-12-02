@@ -1,6 +1,0 @@
-# SMOKE for the overnight queue (not analysed): 4 typical pairs x 2 conditions x 1 rep.
-base: air_granite4130b_flash.yaml
-experiment:
-  id: air-granite4130b-smoke
-  pairs: [pallets_jinja_task/task1559/f1-f8, pallets_click_task/task2068/f1-f6, pillow_task/task25/f1-f5, openai_tiktoken_task/task0/f2-f9]
-  reps: 1
