@@ -51,6 +51,13 @@ within pair. Confidence intervals come from a 10k-draw repository-clustered boot
 
 **1. The same note has opposite effects across models.** Strict joint success, no note → note:
 
+<p align="center">
+  <img src="docs/assets/figs/bars_success.png" alt="Pairs of columns compare strict joint success with and without a note for seven worker models, with 95% Wilson intervals." width="900">
+</p>
+
+<details>
+<summary>Paired effects with repository-clustered 95% CIs</summary>
+
 | Worker model | No note → note | Δ (pp) | 95% CI |
 |---|---|---|---|
 | DeepSeek-V4.1-Flash | 18.3% → 46.8% | **+25.0** | [+16.1, +36.2] |
@@ -60,18 +67,34 @@ within pair. Confidence intervals come from a 10k-draw repository-clustered boot
 | devstral2-123b | 7.2% → 9.4% | +2.2 | [−3.9, +8.1] |
 | Kimi-K2.7-Code | 41.3% → 28.3% | **−13.0** | [−25.3, −1.8] |
 
+</details>
+
 **2. Conflicts are decided by edit overlap.** When the two patches touch overlapping hunks,
 most merges conflict. When they do not, none conflict. The note helps exactly as much as it
 pulls edits apart, and it costs a *coordination tax*: some agents stay in bounds by doing less.
 
+<p align="center">
+  <img src="docs/assets/figs/mechanism.png" alt="Left: merge conflicts in 626 of 883 attempts with overlapping hunks and 0 of 456 without. Right: per model, reduction in overlapping edits against change in strict success." width="900">
+</p>
+
 **3. Clean merges do not break correct code.** Running each patch alone on the base repository
 shows every clean-merge test failure had at least one feature already wrong on its own.
+
+<p align="center">
+  <img src="docs/assets/figs/capability_gap.png" alt="Per model, the rate at which both patches pass when tested alone, next to strict joint success after merging, with and without a note." width="900">
+</p>
 
 **4. Spend notes where they change behaviour.** CollisionGuard probes each agent's plan with
 and without the note before any code is written, and gives notes to the pairs whose plans
 change most. The graded probe (CPP<sub>g</sub>) beats random allocation on DeepSeek by
-**+5.9 pp** (95% CI [+0.7, +11.1]) at a 25% budget. A direct LLM forecast is significantly
+**+5.9 pp** (95% CI [+0.7, +11.1]) at a 25% budget in the global replay, and by +4.9 pp
+when each repository is held out (figure below). A direct LLM forecast is significantly
 worse than random on GLM.
+
+<p align="center">
+  <img src="docs/assets/figs/selector.png" alt="Change in strict joint success versus random allocation at a 25% note budget, repository-held-out replay, for each selection policy on DeepSeek and GLM, with 95% intervals." width="900">
+  <br><sub>Repository-held-out replay at a 25% budget (11 notes per model); error bars are 95% intervals.</sub>
+</p>
 
 Full tables: [`results/`](results/README.md). Paper: [`docs/paper/collisionguard.pdf`](docs/paper/collisionguard.pdf).
 
