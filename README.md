@@ -154,9 +154,9 @@ team task files in `docs/team/`.
 | Author | Role | Contributions |
 |---|---|---|
 | **Rhythm Arya** | Project lead, experiment architect | Baselines-first pipeline with the strict evaluator and ASU AI-gateway runs; GLM-5.3, DeepSeek-V4.1, mimo-v2.6 and qwen3.6 cells; edit-overlap and both-alone mechanism analyses; CollisionGuard selector (CPP v1.1 and graded v2, STRUCT probe) and replay evaluator; paper draft, slide deck and teaser figures; team method pack and task split |
+| **Krish Patel** | Model runs, controls | MiniMax-M3 cell on ASU Sol (raw trials, final tables, run log, analysis script); control conditions on GLM (peer-info and generic same-length notes, in progress) |
 | **Nishit Patel** | Software architect, data | Original CooperBench integration and Slurm + Apptainer harness; Gaudi (HPU) runner and flash_v3 pilot with 300 raw trial rows; `cg.report`, union-merge and per-trial timeout tooling; devstral2-123B cell |
 | **Jash Karangiya** | HPC runs, analysis, documentation | Kimi-K2.7-Code, gpt-oss-120b and north-mini cells on ASU Sol, with Sol and gpt-oss harness fixes; found and contained an API-key exposure in trajectories; Kimi edit-overlap analysis; cross-model harmed-pair / selector-safety analysis; oral-check narration; repository documentation |
-| **Krish Patel** | Model runs, controls | MiniMax-M3 cell on ASU Sol (raw trials, final tables, run log, analysis script); control conditions on GLM (peer-info and generic same-length notes, in progress) |
 
 All authors contributed to the proposal, progress report and final report.
 
