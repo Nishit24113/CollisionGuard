@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="CollisionGuard logo" width="72" height="72">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+  <img src="docs/assets/logo.svg" alt="CollisionGuard logo" width="72" height="72">
+</picture>
 
 # CollisionGuard
 

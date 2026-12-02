@@ -3,6 +3,8 @@
   <desc id="description">One or more developers submit two feature requests and assign one to each coding agent. Both agents work in isolation from the same commit and may receive the same optional planning note. Both patches must apply, merge cleanly and pass both hidden test suites. An illustrative example compares overlapping parser changes with separate edits to two files.</desc>
   <view id="workflow" viewBox="0 0 714 556"/>
   <view id="example" viewBox="726 0 474 556"/>
+  <!-- opaque card so the figure stays readable in GitHub dark mode -->
+  <rect width="1200" height="556" rx="14" fill="#ffffff"/>
 
   <g font-family="Google Sans, Arial, sans-serif" fill="#20283b">
     <path d="M720 12v531" stroke="#e0e6ef"/>
