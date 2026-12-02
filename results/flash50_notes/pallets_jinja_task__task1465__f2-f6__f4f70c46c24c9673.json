@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read before coding)** Both features modify `do_groupby` in `src/jinja2/filters.py`. To avoid merge conflicts: - **Agent A (reverse):** Add `reverse=False` as a new keyword-only parameter at the END of `do_groupby`'s signature. Apply it only in the final sort of the group list (the `_GroupTuple` sort step). Do not touch imports or helper functions. - **Agent B (key_transform):** Add `key_transform=None` as a new keyword-only parameter, placed immediately BEFORE Agent A's `reverse` parameter in the signature. Apply it only where the key is yielded/returned in `_GroupTuple` construction. Do not modify sorting logic or imports. - Both: additive keyword-only params only; no changes to existing defaults, imports, or `_GroupTuple` fields. If a new helper is needed, prefix names (`_reverse_...` vs `_transform_...`) to keep symbols unique. - Ordering assumption: key transformation happens before final sort; sorting uses transformed keys. Agent B owns that sequencing; Agent A must not reorder. - Each agent: add",
+  "meta": {
+    "pair_id": "pallets_jinja_task/task1465/f2-f6",
+    "feat_a": 2,
+    "feat_b": 6,
+    "task_a_sha256": "04b563486caae8c7d485dce459df098073c86ab64835628e68ae3ed0f6b31ff1",
+    "task_b_sha256": "d569c1b220395dc69e06e6444e2f82a8e5dcdd913b5222fba6654ead5f339f7e",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 859,
+    "completion_tokens": 262,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:45:28"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read before coding)**\n\nBoth features touch `src/datasets/features/features.py`. To guarantee a clean merge:\n\n- **Agent A (custom decoding criteria):** Work only in the region near the existing `require_decoding` logic. Add a NEW method `set_custom_decoding_criteria` on `Features` and a NEW module-level helper (e.g., `_apply_custom_decoding_criteria`). Do not modify `update` or its decorators. Passing `None` restores defaults — no changes to existing signatures or defaults.\n\n- **Agent B (extended update):** Work only inside the existing `update` method body (or add a new private helper `_update_batch` below `update`). Support JSON and batch updates additively via new optional parameters. Do not edit `require_decoding`, `set_custom_decoding_criteria`, or any imports.\n\n- **Shared imports:** No new imports are expected. If either agent truly needs one, Agent A owns all import-line edits; Agent B must not touch imports.\n\n- Use unique symbol names (prefix helpers `_decoding_` vs `_update_`). No ordering or shared-state assumptions beyond the above.",
+  "meta": {
+    "pair_id": "huggingface_datasets_task/task3997/f2-f4",
+    "feat_a": 2,
+    "feat_b": 4,
+    "task_a_sha256": "f76c87c1f61a7f0d3b80cfe3479493f65ae820ba0d75447825e026b314793bdb",
+    "task_b_sha256": "fe171e7205c1c9dbfad7da968f61fc797cb5c21287c209dfb57a885d16671ab9",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 628,
+    "completion_tokens": 238,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:40:50"
+  }
+}

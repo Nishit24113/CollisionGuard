@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note**\n\nBoth agents modify `llama-index-core/llama_index/core/base/llms/types.py`. To avoid merge conflicts:\n\n- **Agent A (max_bytes):** Owns `resolve_image()` and `resolve_document()` only. Add `max_bytes: Optional[int] = None` as the LAST parameter in those two signatures, with a size check after buffer resolution. Do NOT touch `resolve_audio()`.\n- **Agent B (on_resolve):** Owns `resolve_audio()` only. Add `on_resolve: Optional[Callable[[int], None]] = None` as the LAST parameter, invoked after the buffer is trimmed. Do NOT touch `resolve_image()` or `resolve_document()`. If `Callable` is not already imported, you own adding it to the typing import line; Agent A must not edit imports.\n- **Shared:** Error message format for size violations is fixed as `{method_name} exceeds maximum allowed size ({size} > {max_bytes})` — Agent A implements it; Agent B must not add size checks. No shared state or ordering assumptions; each method is self-contained. Do not rename or reorder any existing parameters or symbols.",
+  "meta": {
+    "pair_id": "llama_index_task/task18813/f2-f5",
+    "feat_a": 2,
+    "feat_b": 5,
+    "task_a_sha256": "5c3fef24064f2e716e5aacad2f547f46d63a411b8ea1681a5cac5d81cd859045",
+    "task_b_sha256": "89c8d3de5af9ca99364b98768ee2746ca8d3f0d081acda9a891894aa04ad67ee",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 733,
+    "completion_tokens": 242,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:44:40"
+  }
+}

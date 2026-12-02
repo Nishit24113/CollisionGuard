@@ -1,0 +1,175 @@
+{
+  "api_base": "https://openai.rc.asu.edu/v1",
+  "model": "qwen35-122b-a10b",
+  "reasoning_effort": null,
+  "sent_headers": {
+    "x-obleth-boons": "off"
+  },
+  "checks": {
+    "models": {
+      "ok": true,
+      "error": null
+    },
+    "tool_call": {
+      "ok": true,
+      "n_tool_calls": 1,
+      "command": "cat VERSION.txt",
+      "latency_s": 1.8,
+      "response_model": "qwen35-122b-a10b-fp8",
+      "finish_reason": "tool_calls",
+      "usage": {
+        "prompt": 309,
+        "completion": 61,
+        "reasoning": null
+      },
+      "response_headers": {
+        "date": "Mon, 09 Nov 2026 08:52:17 GMT",
+        "content-type": "application/json",
+        "transfer-encoding": "chunked",
+        "connection": "keep-alive",
+        "strict-transport-security": "max-age=15552000",
+        "x-obleth-request-id": "afffa040-3929-4247-a6e4-c16ef5bacaff",
+        "cf-cache-status": "DYNAMIC",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.01,\"max_age\":604800}",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=z9fRZM%2B5hL9bVB%2FoD9kwt6aeMmcFIyLXkdoi663Qn6CCuyX5jiqkHAeTVw%2BdH7DVcW%2F1zOuH08M8ZIV4xRhtGqeK2SHqE53ChK6cy8C5I1Wdl4uehffz3ZMUqIUTdlGyMjXXKZ04pRIFUFKU2iSw\"}]}",
+        "content-encoding": "gzip",
+        "server": "cloudflare",
+        "cf-ray": "a57b94906831c4c6-LAX",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      }
+    },
+    "multi_turn": {
+      "ok": true,
+      "token": "CG-aa721d61",
+      "extra_tool_calls": 0,
+      "extra_commands": [],
+      "answer": "\n\nThe file `VERSION.txt` contains exactly:\n\n```\nCG-aa721d61\n```",
+      "latency_s": 0.84,
+      "response_model": "qwen35-122b-a10b-fp8",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt": 363,
+        "completion": 26,
+        "reasoning": null
+      },
+      "response_headers": {
+        "date": "Mon, 09 Nov 2026 08:52:18 GMT",
+        "content-type": "application/json",
+        "transfer-encoding": "chunked",
+        "connection": "keep-alive",
+        "strict-transport-security": "max-age=15552000",
+        "x-obleth-request-id": "dbb80615-2e12-433b-a97c-620da67a7bc3",
+        "cf-cache-status": "DYNAMIC",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.01,\"max_age\":604800}",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=%2FUMS3GMyHywEXs9karXxOeUZ%2FqEk%2BIPs5WDrLk44auzT%2Fq3E%2BZf0ywFBGMN67iSNn1sTx%2FC5x506m%2BsDM5G2Mm9F9vkp7%2FbdN8Zk4pgNUMRp4jetK6%2Fhpa5D%2FSiN8BYISkrYvx19w71fqqBzBBCZ\"}]}",
+        "content-encoding": "gzip",
+        "server": "cloudflare",
+        "cf-ray": "a57b9499dff9c4c6-LAX",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      }
+    }
+  },
+  "ok": true,
+  "model_metadata": {
+    "aliases": [],
+    "boon_details": {
+      "vision": {
+        "active": true,
+        "helper_model": "gemma4-31b-it",
+        "native": false
+      }
+    },
+    "boons": [
+      "vision"
+    ],
+    "context_window": 262144,
+    "description": "Qwen3.5 122B MoE (10B active), text-only here. A large general-purpose model for chat, coding and long documents, with tool calling. 256K context.",
+    "id": "qwen35-122b-a10b",
+    "input_cost_per_token": 2.6e-07,
+    "max_input_tokens": 262144,
+    "mode": "chat",
+    "model_type": "chat",
+    "object": "model",
+    "output_cost_per_token": 2.08e-06,
+    "owned_by": "obleth",
+    "quantization": "fp8",
+    "reasoning": {
+      "levels": {
+        "high": "high",
+        "low": "low",
+        "medium": "medium",
+        "none": "none"
+      },
+      "mode": "mapped"
+    },
+    "supports_function_calling": true,
+    "supports_response_schema": true,
+    "supports_system_messages": true,
+    "supports_tool_choice": true,
+    "supports_vision": false,
+    "tags": [
+      "general",
+      "coding",
+      "long-context"
+    ]
+  },
+  "models_snapshot_ids": [
+    "beam-1-0",
+    "chatterbox",
+    "chatterbox-turbo",
+    "deepseek-v4-1-flash",
+    "devstral2-123b",
+    "embeddinggemma-2",
+    "flux-2",
+    "gemma4-31b-it",
+    "glm-5-2",
+    "glm-5-3",
+    "glm-5-3-flash",
+    "glm-5-3-spec",
+    "gpt-oss-120b",
+    "granite41-30b",
+    "hemmingway-1-5",
+    "inkling-small",
+    "kimi-k2-7-code",
+    "laguna-s-2-1",
+    "llama4-maverick-17b",
+    "llama4-scout-17b",
+    "mimo-v2-6-flash",
+    "mimo-v2-6-pro",
+    "minimax-m2-7",
+    "minimax-m3",
+    "mistral-large-4",
+    "muse-glimmer-30b",
+    "muse-spark-open",
+    "north-mini-code",
+    "north-mini-code-glm",
+    "olmo3-32b",
+    "olmo3-7b",
+    "ornith-1-5-35b-a3b",
+    "orpheus-3b",
+    "qwen-agentworld-35b-a3b",
+    "qwen-image-21",
+    "qwen3-235b-a22b",
+    "qwen3-30b-a3b",
+    "qwen3-asr-1p7b",
+    "qwen3-coder-30b-a3b-instruct",
+    "qwen3-coder-next",
+    "qwen3-embedding-4b",
+    "qwen3-embedding-8b",
+    "qwen3-tts-customvoice-1p7b",
+    "qwen3-vl-32b",
+    "qwen3-vl-embedding-8b",
+    "qwen35-122b-a10b",
+    "qwen35-27b",
+    "qwen35-397b-a17b",
+    "qwen36-27b",
+    "qwen36-35b-a3b",
+    "qwen38-27b",
+    "router-classifier-v2",
+    "wan-2-2",
+    "whisper-large-v3"
+  ],
+  "response_models": [
+    "qwen35-122b-a10b-fp8"
+  ]
+}

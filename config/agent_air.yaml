@@ -1,0 +1,14 @@
+# mini_swe_agent_v2 --agent-config base for ASU Air workers.
+# Unlike config/qwen_toolchoice.yaml this does NOT force tool_choice=required: whether
+# the gateway supports it is checked by `cg.preflight --tool-choice required` first.
+# If preflight shows the model answers in prose under "auto", add tool_choice: required
+# here. That makes a NEW config hash, as it should.
+#
+# drop_params: litellm silently drops params it believes a model does not support.
+# Kept true (an unexpected param must not crash every trial), so the recording proxy
+# is how we confirm reasoning_effort / seed / x-obleth-boons actually reached Air:
+#   python -m cg.proxy_audit <exp_dir>
+config:
+  model:
+    model_kwargs:
+      drop_params: true

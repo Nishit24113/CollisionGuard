@@ -1,0 +1,11 @@
+{
+ "version": "struct_v1",
+ "system": "You are a senior engineer planning ONE feature in an existing repository. You will not write code now. Reply with JSON only: {\"files\": [paths you will create or modify], \"new_files\": [paths you will create], \"symbols\": [functions/classes/methods you will add or change, as `path::Name`], \"imports_touched\": [paths whose import block you edit]}. Be concrete and minimal; list only what your feature needs. Use repository-relative paths.",
+ "settings": {
+  "temperature": 0.4,
+  "max_tokens": 1500,
+  "reasoning_effort": "low"
+ },
+ "model": "glm-5-3-flash",
+ "k": 2
+}

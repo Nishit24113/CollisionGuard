@@ -1,0 +1,15 @@
+{
+  "api_base": "https://openai.rc.asu.edu/v1",
+  "model": "qwen3-235b-a22b-instruct-2507",
+  "reasoning_effort": null,
+  "sent_headers": {
+    "x-obleth-boons": "off"
+  },
+  "checks": {
+    "models": {
+      "ok": false,
+      "error": "model 'qwen3-235b-a22b-instruct-2507' not in /models (have ['beam-1-0', 'chatterbox', 'chatterbox-turbo', 'deepseek-v4-1-flash', 'devstral2-123b', 'embeddinggemma-2', 'flux-2', 'gemma4-31b-it', 'glm-5-2', 'glm-5-3', 'glm-5-3-flash', 'glm-5-3-spec', 'gpt-oss-120b', 'granite41-30b', 'hemmingway-1-5', 'inkling-small', 'kimi-k2-7-code', 'laguna-s-2-1', 'llama4-maverick-17b', 'llama4-scout-17b'])"
+    }
+  },
+  "ok": false
+}

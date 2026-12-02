@@ -26,3 +26,25 @@ desktop.ini
 # Gaudi: the generated per-run config is local; the sbatch itself is shared (scrubbed)
 config/gaudi.yaml
 runs/gaudi_*.jsonl
+
+# baselines-first layout (large / per-run; small records are backed up by the launchers)
+experiments/
+notes_v2/
+runtime/
+tmp/
+.pytest_cache/
+results/teaser/node_modules/
+results/teaser/package*.json
+results/teaser/*.pdf
+docs/paper/pg-*.jpg
+docs/paper/*.aux
+docs/paper/*.log
+docs/paper/*.bbl
+docs/paper/*.blg
+docs/paper/*.out
+docs/paper/collisionguard.bib
+site/_preview.png
+# CPP generated manifests contain task text / cached treatments; keep them local.
+data/cpp/
+artifacts/cpp*
+.venv-cpp/

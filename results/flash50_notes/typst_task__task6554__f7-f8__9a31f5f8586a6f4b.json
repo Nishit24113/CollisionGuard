@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note** Both features modify `crates/typst/src/foundations/str.rs`. To merge cleanly: - **Agent A (pattern):** Work only in the `str.first`/`str.last` functions. Add your pattern-parsing helper as a new private fn named `parse_grapheme_pattern` placed immediately *above* the `impl` block for these methods. Add the `pattern: Option<Str>` parameter as the *last* named argument in both signatures. Handle empty-string check before pattern matching, and use error text `no character matches pattern \"<name>\"`. - **Agent B (case):** Work only in the same two functions but add your case-parsing helper as a new private fn named `parse_grapheme_case`, placed immediately *below* the same `impl` block. Add `case: Option<Str>` as a named argument *before* Agent A's `pattern` argument in both signatures. Use error text `unknown case option \"<value>\"`, reported against the whole call expression. - Do not modify imports, existing parameters, or shared structs — both changes are purely additive optional params with uniquely named helpers. No ordering/state assumptions",
+  "meta": {
+    "pair_id": "typst_task/task6554/f7-f8",
+    "feat_a": 7,
+    "feat_b": 8,
+    "task_a_sha256": "12fe9cd5430eb0620a4c9724d0b888170bb9e02ca55dffccdc2e30a2029b439c",
+    "task_b_sha256": "527058856bb823b16296edf0f659749dbb1a74502f0decb93ceddcbcd06ec908",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1109,
+    "completion_tokens": 249,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:52:23"
+  }
+}

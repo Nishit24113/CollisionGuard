@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (both agents read before starting):** Both features touch `src/PIL/Image.py` and `Tests/test_image.py`. To avoid merge conflicts: - **Agent A (readonly fix):** You own the `save()` method body in `src/PIL/Image.py`. Modify only the `_ensure_mutable()` call site inside `save()`, adding the filename-match check. Add your test in `Tests/test_image.py` in a new test class named `TestSaveReadonly` placed at the END of the file. - **Agent B (corner watermark):** Do NOT edit `save()`'s existing body lines. Instead, add a new module-level helper function `_mark_corner_pixels(im)` (unique name) in `src/PIL/Image.py` immediately BEFORE the `Image` class definition, and add a single additive line at the very start of `save()` calling it when `mark_corners=True`. Add `mark_corners=False` as the LAST keyword parameter of `save()`'s signature — Agent A must not touch the signature. Add your test class `TestCornerWatermark` at the END of `Tests/test_image.py`, AFTER Agent A's class (assume A's class exists; if unsure, name yours exactly `TestCornerWatermark`). -",
+  "meta": {
+    "pair_id": "pillow_task/task25/f1-f5",
+    "feat_a": 1,
+    "feat_b": 5,
+    "task_a_sha256": "a107194cd5a325d0a1686c8e85e274ca0cc99ca20556242255f8a8100fadbc59",
+    "task_b_sha256": "3a803e2d352de7979a7005a24128abf708340535a5d2670a6939340897c0c676",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 990,
+    "completion_tokens": 280,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:43:12"
+  }
+}

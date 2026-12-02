@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read first)**\n\nBoth features add a regex type and both touch `outlines/types/__init__.py`. To avoid merge conflicts:\n\n- **Agent A (url):** Create your type in a NEW file `outlines/types/url.py` (pattern, docs, tests in `tests/types/test_url.py`). In `__init__.py`, add ONLY the import/alias line at the END of the file, after all existing definitions.\n- **Agent B (credit_card):** Create your type in a NEW file `outlines/types/credit_card.py` (pattern, docs, tests in `tests/types/test_credit_card.py`). In `__init__.py`, add ONLY your import/alias line immediately AFTER Agent A's line (i.e., at the very end of the file, second-to-last position).\n\nRules:\n- Do NOT modify any existing lines, imports, or `to_regex()` in `dsl.py`; both types must work via the existing `Regex` class unchanged.\n- Symbol names are unique: `url` (A) and `credit_card` (B). No other shared edits.\n- Append-only edits to `__init__.py`; whoever merges second resolves trivially by keeping both lines in order: `url` then `credit_card`.",
+  "meta": {
+    "pair_id": "dottxt_ai_outlines_task/task1655/f6-f7",
+    "feat_a": 6,
+    "feat_b": 7,
+    "task_a_sha256": "3de773a4dc7c711b6b35babe138b33104efe7b7dc3f443e266e343d52cfe1c97",
+    "task_b_sha256": "280889750d37dacea0ea0af84cc827a010966f70792c8c60e31211ae8a934c04",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1242,
+    "completion_tokens": 265,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-07T23:20:29"
+  }
+}

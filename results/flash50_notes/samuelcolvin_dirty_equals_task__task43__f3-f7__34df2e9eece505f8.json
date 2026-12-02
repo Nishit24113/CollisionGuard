@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read before coding):** Both features touch `dirty_equals/__init__.py` and `_other.py`. To avoid merge conflicts: - **Agent A (IsEmail):** Add your class in `_other.py` at the END of the file. In `__init__.py`, add `IsEmail` to the import list and `__all__` at the END of each list. - **Agent B (IsHash):** Add your class in `_other.py` immediately BEFORE Agent A's region (leave a comment marker `# --- IsEmail below ---` untouched; just insert above it). In `__init__.py`, insert `IsHash` import/`__all__` entry immediately BEFORE the `IsEmail` line. - **Ownership:** Agent A owns any edit to the `__init__.py` import block structure; Agent B only appends one line per list, never reorders or reformats existing lines. - **Names:** Use exactly `IsEmail` and `IsHash`; no other new module-level symbols. - **State:** Neither class may modify existing validators, shared regexes, or base-class behavior. No shared state or ordering dependencies between the two classes. Both patches should",
+  "meta": {
+    "pair_id": "samuelcolvin_dirty_equals_task/task43/f3-f7",
+    "feat_a": 3,
+    "feat_b": 7,
+    "task_a_sha256": "75e3ca2ec8bd9d5b63d4a200c69cd49380b57c2c503f10e629ba8207832d4ae6",
+    "task_b_sha256": "616af688a762e61edd65b82d5a0baea0b4773e8da54177658e6acb8f14d4e8a1",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1095,
+    "completion_tokens": 258,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:49:49"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read first)**\n\nBoth agents modify `src/click/core.py` and `src/click/shell_completion.py`. To avoid merge conflicts:\n\n- **Agent A (file-close fix):** Only edit `_resolve_context` in `shell_completion.py` (wrap context creation in `with` blocks). Do not touch `Context` in `core.py`.\n- **Agent B (max_resources):** Only edit the `Context` class in `core.py` (add optional `max_resources=None` param, additive only; new attribute `_resource_count`; extend `with_resource` and child-context propagation). In `shell_completion.py`, touch only the `make_context` call sites' argument lists if needed — do NOT restructure `_resolve_context`'s control flow.\n- **Ownership:** Agent B owns any signature/default changes to `Context.__init__`. Agent A must not edit `Context`.\n- **Naming:** Agent B's new symbols must be prefixed `max_resources`/`_resource_*`. Agent A introduces no new names.\n- **Ordering assumption:** `_resolve_context` keeps its existing structure; Agent B's edits there are limited to appending keyword arguments inside existing calls.",
+  "meta": {
+    "pair_id": "pallets_click_task/task2800/f1-f3",
+    "feat_a": 1,
+    "feat_b": 3,
+    "task_a_sha256": "dfe8289f9ecf94afa48e111ac6d1e21f53f0d2abd4f722df001df6be37139eb4",
+    "task_b_sha256": "388a8653f0d315548938b176fe1156b87a1287a94940b11d417b3e1f9b88bf82",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 994,
+    "completion_tokens": 248,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-07T23:20:58"
+  }
+}

@@ -1,42 +1,50 @@
-# CollisionGuard default config. Override per-run on the CLI or with CG_* env vars.
+# CollisionGuard BASE config. Profiles (air_*.yaml, gaudi_*.yaml) set `base: default.yaml`
+# and override. Everything under model/planner/experiment/merge that changes the
+# intervention or evaluation feeds the config hash (cg.provenance.config_identity).
+# Transport-only keys (api_base, api_key_env, timeouts, retries) do not.
 
-model:
-  name: Qwen/Qwen2.5-Coder-7B-Instruct                     # served model + our note-gen client
-  litellm_name: openai/Qwen/Qwen2.5-Coder-7B-Instruct      # cooperbench -m: openai/ route -> vLLM /v1/chat/completions (version-independent; verified safest)
-  base_url: http://127.0.0.1:8000                          # (anthropic/ route alt: needs vLLM >=0.17.1 /v1/messages)
-  api_base: http://127.0.0.1:8000/v1                       # our note-gen OpenAI client (/v1/chat/completions)
-  api_key_env: CG_API_KEY                                  # value ignored by vLLM; any string
-  agent_config: /scratch/$USER/collisionguard/config/qwen_toolchoice.yaml   # forces tool_choice=required (see that file)
+model:                                   # the CODING WORKERS (both agents use the same one)
+  name: Qwen/Qwen2.5-Coder-32B-Instruct  # exact server/gateway model id
+  provider: local                        # local | air (recorded as engine)
+  harness: mini_swe_agent_v2             # mini_swe_agent_v2 | opencode (planned, not implemented)
+  api_base: http://127.0.0.1:8000/v1     # overridden by CG_API_BASE (launchers set it)
+  api_key_env: CG_API_KEY                # falls back to OPENAI_API_KEY
+  agent_config: config/qwen_toolchoice.yaml
   temperature: 0.2
-  max_tokens: 4096
-  request_timeout_s: 600
+  max_tokens: null                       # per-call output cap for workers (null = server default)
+  reasoning_effort: null                 # e.g. low; sent as litellm model_kwargs
+  extra_headers: {}                      # e.g. {x-obleth-boons: "off"} for Air
+  seed_control: true                     # send the rep seed; whether it is honoured is NOT assumed
+  step_limit: 100                        # mini_swe_agent_v2 agent.step_limit (upstream default 100)
 
-# CooperBench container backend: docker | modal | gcp (no apptainer option in-tree).
-# On Sol: EITHER use podman-as-docker (set MSWEA_DOCKER_EXECUTABLE=podman + a podman
-# docker-API socket) with backend=docker, OR our apptainer monkeypatch. See INTEGRATION.md.
-backend: docker
+planner:                                 # the NOTE generator (fixed across worker comparisons)
+  name: null                             # null -> same as model.name
+  api_base: null                         # null -> same as model.api_base
+  temperature: 0.2
+  max_tokens: 4096                       # generous: always-thinking models spend tokens on reasoning
+  reasoning_effort: null
+  extra_headers: {}
+  seed: 0
+  retries: 4                             # bounded, exponential backoff + jitter
 
 experiment:
+  id: dev
+  subset: flash
+  repos: null                            # e.g. [pallets_jinja_task]; null = whole subset
+  pairs: null                            # explicit pair_ids; overrides repos order
   conditions: [no_note, note]
-  reps: 3                 # repetitions per (pair, condition)
-  seeds: [0, 1, 2]        # one per rep; keeps runs reproducible
+  reps: 3
+  seeds: [0, 1, 2]                       # seed for rep r = seeds[r % len]
   note_word_cap: 150
-  budget: 0.25            # fraction of pairs that may receive a note (also eval at 0.10, 0.50)
+  note_prompt_version: v3                # v2 = the flash_v3 prompt; any change = new version
+  max_attempts: 3                        # infra retries per (pair, condition, rep), preserved
+  trial_timeout_s: 2400                  # generous wall-time ceiling per pair trial
+  budget: 0.25                           # policy evaluation (also 0.10, 0.50); not used by the runner
+
+merge:
+  strategy: raw                          # raw = naive git merge only (PRIMARY). union = variant.
 
 paths:
-  cooperbench_root: /scratch/$USER/collisionguard               # `cooperbench prepare` writes ./dataset here
-  cooper_logs: /scratch/$USER/collisionguard/cglogs             # cooperbench --log-dir (eval.json lands here)
-  notes_dir: /scratch/$USER/collisionguard/notes                # cached coordination notes (one per pair)
-  scratch: /scratch/$USER/collisionguard/scratch                # sif/, apptainer tmp
-  runs_out: /scratch/$USER/collisionguard/runs                  # JSONL trial records
-
-# How to verify a feature. CooperBench provides the real per-pair commands;
-# these are fallbacks / templates used if a pair does not specify its own.
-testing:
-  default_cmd: "python -m pytest -q"
-  per_test_timeout_s: 900
-
-# Fixed Git merge procedure for combining the two agents' patches.
-merge:
-  strategy: raw            # "raw" = plain git merge/apply, NO merge-repair model (per proposal)
-  base_first: A            # apply A then B; conflicts => textual_conflict=True, merged_clean=False
+  cooperbench_root: /scratch/$USER/collisionguard   # holds ./dataset from `cooperbench prepare`
+  notes_dir: /scratch/$USER/collisionguard/notes_v2 # note cache, content-addressed (safe to share)
+  runs_root: /scratch/$USER/collisionguard/experiments

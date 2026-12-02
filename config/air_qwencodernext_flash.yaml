@@ -1,0 +1,10 @@
+# FULL FLASH, extra cell: qwen3-coder-next workers (both roles), mini-SWE-agent, raw merge, all 50 pairs, 3 reps.
+# Identical to air_glm_flash.yaml (same fixed GLM planner -> same note text) except the worker.
+# Added 2026-11-08 at the user's request for faster/smaller models; passed cg.preflight
+# (experiments/preflight/qwen3-coder-next.json). Not evaluated in the CooperBench paper.
+base: air_glm_flash.yaml
+model:
+  name: qwen3-coder-next
+  reasoning_effort: null
+experiment:
+  id: air-qwencodernext-flash

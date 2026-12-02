@@ -1,0 +1,10 @@
+# Cell C: ASU Air DeepSeek-V4.1 Flash workers (BOTH roles) + mini-SWE-agent.
+# Same planner as cell A, so the note text is identical (content-addressed cache).
+base: air_glm_mswe.yaml
+
+model:
+  name: deepseek-v4-1-flash
+  reasoning_effort: low
+
+experiment:
+  id: air-deepseek-mswe

@@ -1,0 +1,10 @@
+# FULL FLASH, extra cell: laguna-s-2-1 workers (both roles), mini-SWE-agent, raw merge, all 50 pairs, 3 reps.
+# Identical to air_glm_flash.yaml (same fixed GLM planner -> same note text) except the worker.
+# Added 2026-11-08 at the user's request for faster/smaller models; passed cg.preflight
+# (experiments/preflight/laguna-s-2-1.json). Not evaluated in the CooperBench paper.
+base: air_glm_flash.yaml
+model:
+  name: laguna-s-2-1
+  reasoning_effort: low
+experiment:
+  id: air-laguna-flash

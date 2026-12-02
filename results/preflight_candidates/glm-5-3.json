@@ -1,0 +1,188 @@
+{
+  "api_base": "https://openai.rc.asu.edu/v1",
+  "model": "glm-5-3",
+  "reasoning_effort": null,
+  "sent_headers": {
+    "x-obleth-boons": "off"
+  },
+  "checks": {
+    "models": {
+      "ok": true,
+      "error": null
+    },
+    "tool_call": {
+      "ok": true,
+      "n_tool_calls": 1,
+      "command": "cat VERSION.txt",
+      "latency_s": 4.97,
+      "response_model": "glm-5-3-mxfp4",
+      "finish_reason": "tool_calls",
+      "usage": {
+        "prompt": 195,
+        "completion": 13,
+        "reasoning": null
+      },
+      "response_headers": {
+        "date": "Mon, 09 Nov 2026 08:52:20 GMT",
+        "content-type": "application/json",
+        "transfer-encoding": "chunked",
+        "connection": "keep-alive",
+        "strict-transport-security": "max-age=15552000",
+        "x-obleth-request-id": "59a2a93a-e41f-4bc2-8f65-666cebf13326",
+        "cf-cache-status": "DYNAMIC",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.01,\"max_age\":604800}",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=LauGHkh6UPxDeYwi7wP5cB5H6%2FD%2B%2BxCei0QQM8i88Ja%2F1NMeYAIzK8ETyREAEIbxE6z8FsA2V7Z4z5FM8g35BxDBOiw%2F6S4PQNkq0GQYcVWSovFBql6FU9MHrRmv6QTXkUth5ezmdp2BGH%2BgR1v%2F\"}]}",
+        "content-encoding": "gzip",
+        "server": "cloudflare",
+        "cf-ray": "a57b9490ac68d567-LAX",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      }
+    },
+    "multi_turn": {
+      "ok": true,
+      "token": "CG-8ac42896",
+      "extra_tool_calls": 0,
+      "extra_commands": [],
+      "answer": "The file `VERSION.txt` contains exactly:\n\n```\nCG-8ac42896\n```\n\nThat's the entire content \u2014 a single line with the string `CG-8ac42896` (no trailing newline shown in the output).",
+      "latency_s": 7.98,
+      "response_model": "glm-5-3-mxfp4",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt": 220,
+        "completion": 53,
+        "reasoning": null
+      },
+      "response_headers": {
+        "date": "Mon, 09 Nov 2026 08:52:28 GMT",
+        "content-type": "application/json",
+        "transfer-encoding": "chunked",
+        "connection": "keep-alive",
+        "strict-transport-security": "max-age=15552000",
+        "x-obleth-request-id": "8fb197bf-da9a-4d0b-af07-4fd9960c585f",
+        "cf-cache-status": "DYNAMIC",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.01,\"max_age\":604800}",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Su1itVNvqYrolHbT9rWi4J5o2oaQrVWdRMfJqUyo51yll16OO%2BNvs0%2Fup34vuvDMic9rTED%2BPlbl5fRfICNKzG5gm8y9Zj4b9QnzR%2BFVoXJhTV5p%2BQEDw5GWqyn1H4LMphvmEoJzEg4LV%2FxomzTn\"}]}",
+        "content-encoding": "gzip",
+        "server": "cloudflare",
+        "cf-ray": "a57b94ae0832d567-LAX",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      }
+    }
+  },
+  "ok": true,
+  "model_metadata": {
+    "aliases": [],
+    "boon_details": {
+      "image_generation": {
+        "active": true,
+        "helper_model": "flux-2"
+      },
+      "vision": {
+        "active": true,
+        "helper_model": "gemma4-31b-it",
+        "native": false
+      },
+      "web_search": {
+        "active": true,
+        "helper_model": "searxng-search"
+      }
+    },
+    "boons": [
+      "vision",
+      "image_generation",
+      "web_search"
+    ],
+    "context_window": 131072,
+    "description": "Z.ai's GLM-5.3, a post-trained update of GLM-5.2 (~740B MoE). Always reasons before answering; for coding, math and complex tasks. Tool calling; 128K context.",
+    "id": "glm-5-3",
+    "input_cost_per_token": 7.574e-07,
+    "max_input_tokens": 131072,
+    "mode": "chat",
+    "model_type": "chat",
+    "object": "model",
+    "output_cost_per_token": 2.3804e-06,
+    "owned_by": "obleth",
+    "quantization": "mxfp4",
+    "reasoning": {
+      "levels": {
+        "high": "high",
+        "low": "low",
+        "medium": "medium",
+        "none": "low"
+      },
+      "mode": "mapped"
+    },
+    "supports_function_calling": true,
+    "supports_response_schema": false,
+    "supports_system_messages": true,
+    "supports_tool_choice": true,
+    "supports_vision": false,
+    "tags": [
+      "coding",
+      "general",
+      "reasoning",
+      "math",
+      "creative",
+      "writing"
+    ]
+  },
+  "models_snapshot_ids": [
+    "beam-1-0",
+    "chatterbox",
+    "chatterbox-turbo",
+    "deepseek-v4-1-flash",
+    "devstral2-123b",
+    "embeddinggemma-2",
+    "flux-2",
+    "gemma4-31b-it",
+    "glm-5-2",
+    "glm-5-3",
+    "glm-5-3-flash",
+    "glm-5-3-spec",
+    "gpt-oss-120b",
+    "granite41-30b",
+    "hemmingway-1-5",
+    "inkling-small",
+    "kimi-k2-7-code",
+    "laguna-s-2-1",
+    "llama4-maverick-17b",
+    "llama4-scout-17b",
+    "mimo-v2-6-flash",
+    "mimo-v2-6-pro",
+    "minimax-m2-7",
+    "minimax-m3",
+    "mistral-large-4",
+    "muse-glimmer-30b",
+    "muse-spark-open",
+    "north-mini-code",
+    "north-mini-code-glm",
+    "olmo3-32b",
+    "olmo3-7b",
+    "ornith-1-5-35b-a3b",
+    "orpheus-3b",
+    "qwen-agentworld-35b-a3b",
+    "qwen-image-21",
+    "qwen3-235b-a22b",
+    "qwen3-30b-a3b",
+    "qwen3-asr-1p7b",
+    "qwen3-coder-30b-a3b-instruct",
+    "qwen3-coder-next",
+    "qwen3-embedding-4b",
+    "qwen3-embedding-8b",
+    "qwen3-tts-customvoice-1p7b",
+    "qwen3-vl-32b",
+    "qwen3-vl-embedding-8b",
+    "qwen35-122b-a10b",
+    "qwen35-27b",
+    "qwen35-397b-a17b",
+    "qwen36-27b",
+    "qwen36-35b-a3b",
+    "qwen38-27b",
+    "router-classifier-v2",
+    "wan-2-2",
+    "whisper-large-v3"
+  ],
+  "response_models": [
+    "glm-5-3-mxfp4"
+  ]
+}

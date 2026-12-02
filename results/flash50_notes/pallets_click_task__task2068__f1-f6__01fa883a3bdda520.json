@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (both agents read before starting):**\n\nBoth features touch `src/click/_termui_impl.py` (Editor class) and `src/click/termui.py` (edit()). To merge cleanly:\n\n**Agent A (multi-file editing):** You own the `edit()` signature change: rename the internal `edit_file` → `edit_files` and extend the `filename` parameter annotation. Add your logic in the Editor's `edit_files` method and the subprocess call. Do NOT touch the Editor `__init__` signature.\n\n**Agent B (process_priority):** You own the Editor `__init__` signature: add a new optional keyword-only `process_priority=None` parameter and priority-setting logic in a new private method (e.g., `_apply_priority`). Do NOT modify `edit()`'s existing parameter annotations or the subprocess argument construction beyond appending your priority handling after Agent A's call site.\n\n**Shared:** In `termui.py`, `edit()` gains `process_priority=None` (Agent B adds it as a new trailing parameter; Agent A does not reorder or retype existing params). Use unique new symbol names; no edits to shared imports except additive ones by their owner.",
+  "meta": {
+    "pair_id": "pallets_click_task/task2068/f1-f6",
+    "feat_a": 1,
+    "feat_b": 6,
+    "task_a_sha256": "6fc1156c2df73cb467c5742b2d0f19cc14760e1c686cd616b0ef1653df4ef606",
+    "task_b_sha256": "634e4a083e1f088283f0d91dbf06d4f114228656b30493b87c706dd84cf76372",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1205,
+    "completion_tokens": 250,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-07T23:20:17"
+  }
+}

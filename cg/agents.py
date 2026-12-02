@@ -1,120 +1,74 @@
-"""Coding agent: drives Qwen2.5-Coder-7B (or any OpenAI-compatible endpoint)
-to implement one feature inside its own git worktree.
+"""OpenAI-compatible client for the NOTE PLANNER.
 
-Design choice: rather than ask a 7B model to emit a correct unified diff (fragile),
-we ask it to return the FULL content of each file it changes in fenced blocks:
+The coding agents are CooperBench's mini_swe_agent_v2, driven through
+`cooperbench run` (see cg.run_experiment). This module only generates the shared
+coordination note. (An earlier `implement()` worker path was never the active
+worker and has been removed.)
 
-    ### FILE: path/to/file.py
-    ```
-    <entire new file content>
-    ```
-
-We write those files into the worktree, then `WorktreeManager.diff()` turns the
-edits into a proper patch via git. Robust and model-agnostic.
+Credentials: CG_API_KEY, falling back to OPENAI_API_KEY. The worker side
+(litellm in cooperbench) reads OPENAI_API_KEY, so one exported key serves both.
+vLLM ignores the value.
 """
 from __future__ import annotations
 
 import os
-import re
-import time
-from pathlib import Path
+from dataclasses import dataclass
 from typing import Optional
 
 from openai import OpenAI
-from tenacity import retry, stop_after_attempt, wait_exponential
-
-from .schema import AgentPatch
-
-_FILE_BLOCK = re.compile(
-    r"###\s*FILE:\s*(?P<path>[^\n`]+)\n```[^\n]*\n(?P<body>.*?)```",
-    re.DOTALL,
-)
-
-_SYS = (
-    "You are an expert software engineer working inside an existing repository. "
-    "Implement ONLY the requested feature. Make the smallest coherent change. "
-    "Do not add unrelated files, tests, or commentary.\n"
-    "Return every file you create or modify as a block in EXACTLY this format:\n"
-    "### FILE: <relative/path>\n```\n<complete file content>\n```\n"
-    "Return the FULL content of each changed file, not a diff. "
-    "If you change nothing, return no blocks."
-)
 
 
-class CodingAgent:
-    def __init__(self, model: str, api_base: str,
-                 api_key_env: str = "CG_API_KEY",
+def resolve_api_key(primary_env: str = "CG_API_KEY") -> str:
+    return os.environ.get(primary_env) or os.environ.get("OPENAI_API_KEY") or "EMPTY"
+
+
+@dataclass
+class Completion:
+    text: str
+    prompt_tokens: Optional[int]
+    completion_tokens: Optional[int]
+    model: str                      # model id the SERVER reports (may include a revision)
+    finish_reason: Optional[str]
+    reasoning_tokens: Optional[int] = None
+
+
+class PlannerClient:
+    def __init__(self, model: str, api_base: str, api_key_env: str = "CG_API_KEY",
                  temperature: float = 0.2, max_tokens: int = 4096,
-                 request_timeout: float = 600.0):
+                 request_timeout: float = 600.0, reasoning_effort: Optional[str] = None,
+                 extra_headers: Optional[dict] = None):
+        # max_tokens default is generous: an always-thinking model can spend a small
+        # budget on reasoning and return EMPTY content (finish_reason="length").
         self.model = model
         self.temperature = temperature
         self.max_tokens = max_tokens
-        self.client = OpenAI(
-            base_url=api_base,
-            api_key=os.environ.get(api_key_env, "EMPTY"),  # vLLM/SGLang ignore the value
-            timeout=request_timeout,
-        )
+        self.reasoning_effort = reasoning_effort
+        self.extra_headers = dict(extra_headers or {})
+        self.client = OpenAI(base_url=api_base, api_key=resolve_api_key(api_key_env),
+                             timeout=request_timeout, max_retries=0)  # retries live in cg.notes
 
-    @retry(stop=stop_after_attempt(3),
-           wait=wait_exponential(multiplier=2, min=2, max=30))
-    def _chat(self, user: str, seed: int) -> tuple[str, int, int]:
-        resp = self.client.chat.completions.create(
-            model=self.model,
-            messages=[{"role": "system", "content": _SYS},
-                      {"role": "user", "content": user}],
-            temperature=self.temperature,
-            max_tokens=self.max_tokens,
-            seed=seed,
-        )
-        msg = resp.choices[0].message.content or ""
-        u = resp.usage
-        return msg, (u.prompt_tokens if u else 0), (u.completion_tokens if u else 0)
-
-    def implement(self, agent_id: str, prompt: str, worktree: Path,
-                  seed: int) -> AgentPatch:
-        """Generate an implementation and write the changed files into `worktree`.
-
-        The caller turns the written edits into a diff via WorktreeManager.diff().
-        """
-        t0 = time.time()
-        try:
-            text, p_tok, c_tok = self._chat(prompt, seed)
-        except Exception as e:  # terminal after retries
-            return AgentPatch(agent_id=agent_id, diff="", error=f"generation: {e}",
-                              wall_time_s=time.time() - t0)
-
-        written = self._write_blocks(text, worktree)
-        return AgentPatch(
-            agent_id=agent_id,
-            diff="",                     # filled by WorktreeManager.diff() after this
-            files_changed=written,
-            prompt_tokens=p_tok,
-            completion_tokens=c_tok,
-            wall_time_s=time.time() - t0,
-            error=None if written else "no_file_blocks",
-        )
-
-    @staticmethod
-    def _write_blocks(text: str, worktree: Path) -> list[str]:
-        written: list[str] = []
-        for m in _FILE_BLOCK.finditer(text):
-            rel = m.group("path").strip().strip("`").strip()
-            # refuse path escapes outside the worktree
-            dest = (worktree / rel).resolve()
-            if not str(dest).startswith(str(worktree.resolve())):
-                continue
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(m.group("body"), encoding="utf-8")
-            written.append(rel)
-        return written
-
-    def complete(self, prompt: str, seed: int, max_tokens: Optional[int] = None) -> str:
-        """Plain text completion (used to generate the coordination note)."""
+    def complete(self, prompt: str, seed: int, max_tokens: Optional[int] = None) -> Completion:
+        extra_body = {"reasoning_effort": self.reasoning_effort} if self.reasoning_effort else None
         resp = self.client.chat.completions.create(
             model=self.model,
             messages=[{"role": "user", "content": prompt}],
             temperature=self.temperature,
-            max_tokens=max_tokens or 512,
+            max_tokens=max_tokens or self.max_tokens,
             seed=seed,
+            extra_headers={**self.extra_headers, "x-cg-trial": "planner"},
+            extra_body=extra_body,
         )
-        return (resp.choices[0].message.content or "").strip()
+        ch = resp.choices[0]
+        u = resp.usage
+        details = getattr(u, "completion_tokens_details", None) if u else None
+        return Completion(
+            text=(ch.message.content or "").strip(),
+            prompt_tokens=(u.prompt_tokens if u else None),
+            completion_tokens=(u.completion_tokens if u else None),
+            model=getattr(resp, "model", self.model),
+            finish_reason=getattr(ch, "finish_reason", None),
+            reasoning_tokens=getattr(details, "reasoning_tokens", None) if details else None,
+        )
+
+
+CodingAgent = PlannerClient    # backward-compatible name

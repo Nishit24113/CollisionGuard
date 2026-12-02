@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (both agents read before coding):**\n\nBoth features decode in `src/datasets/features/image.py`. To avoid conflicts, split by region:\n\n- **Agent A (crop_margin):** Add `crop_margin: Optional[int] = None` as a NEW trailing keyword-only parameter on the decode function signature (you own this signature change; Agent B must not touch it). Implement cropping in a new helper `_crop_margin(img)` placed at the END of the file, called AFTER any color conversion. Do not modify existing imports.\n\n- **Agent B (CMYK→RGB):** Add a new helper `_convert_cmyk_to_rgb(img)` placed just ABOVE Agent A's helper region (mark it with a comment header `# CMYK handling`). Call it early in the decode path, before cropping. Do not change the function signature, defaults, or imports — Pillow's `Image` is already imported.\n\n**Shared assumptions:** decode order is fixed: CMYK conversion first, then crop. Helper names are unique as given. Neither agent edits existing lines; only additive changes.",
+  "meta": {
+    "pair_id": "huggingface_datasets_task/task6252/f4-f6",
+    "feat_a": 4,
+    "feat_b": 6,
+    "task_a_sha256": "cedb110e3622c7f66b2ebe1a3a485cef45ba78445eb20f9c0c2edd729093891e",
+    "task_b_sha256": "3d1408834d737cf5b37db233688d64b57421db2027bf0d6b5506528204276e11",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 562,
+    "completion_tokens": 225,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:44:32"
+  }
+}

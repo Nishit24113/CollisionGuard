@@ -1,0 +1,12 @@
+# FULL FLASH, gpt-oss-120b rerun: identical to air_gptoss_flash.yaml except that the
+# worker's earlier reasoning is NOT sent back in later turns (strip_reasoning_history).
+# Why (2026-11-09): in air_gptoss_flash (33498baa5d) all 300 trials scored 0. With its
+# reasoning_content replayed, gpt-oss gives up mid-task and writes the submit command as
+# plain text, so every later turn is a FormatError until LimitsExceeded. A replay of the
+# same conversation without reasoning history made a correct tool call 3/3 times.
+# New hash; checked per request by cg.proxy_audit ("worker reasoning history stripped").
+base: air_gptoss_flash.yaml
+model:
+  strip_reasoning_history: true
+experiment:
+  id: air-gptoss-noreason-flash

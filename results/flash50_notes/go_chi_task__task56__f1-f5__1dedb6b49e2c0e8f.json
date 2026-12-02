@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read first)** Agent A owns `middleware/allowed_methods.go` (new file). Agent B owns `cors.go` (new file). No overlap there. Shared files — keep edits in disjoint regions: - `tree.go`: Agent A adds `reverseMethodMap` near the top method-type block. Agent B adds `methodNames`/`GetMethodName` at the bottom of the file. Do NOT create duplicate method→string maps; Agent B must call Agent A's `reverseMethodMap` instead of defining `methodNames`. Agent A owns this shared mapping. - `context.go`: Agent A adds `methodsAllowed []methodTyp` to `Context` and resets it in `Reset()`. Agent B must not touch `context.go`. - `mux.go`: Agent A edits only `routeHTTP` (pass allowed methods to 405 handler). Agent B adds `EnableCORS`/`EnableCORSWithOptions`/`WithCORS` as new methods at the end of the file. No edits to existing mux lines by B. No signature changes to existing functions. All new exported symbols must be prefixed by feature intent (`SetAllowHeader`, `CORSOptions`, etc.). Neither agent may modify `RegisterMethod` —",
+  "meta": {
+    "pair_id": "go_chi_task/task56/f1-f5",
+    "feat_a": 1,
+    "feat_b": 5,
+    "task_a_sha256": "3ccd3d1ed70e4a23501b89a4aa61cd91c93a6d9306f72a29b851b8006b231f39",
+    "task_b_sha256": "0d224d379ac287da342710a88a875aca497caf3d1dd21239cb251e4708d7c8da",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1597,
+    "completion_tokens": 267,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:44:24"
+  }
+}

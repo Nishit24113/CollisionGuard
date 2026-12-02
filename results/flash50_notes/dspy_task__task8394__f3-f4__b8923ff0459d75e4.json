@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read first)** Shared file: `dspy/clients/cache.py`. Agent A owns the top of the file: imports (`TTLCache`), `Cache.__init__` signature (add `ttl: Optional[int] = None`), and `configure_cache` (add `ttl` param). Agent B owns the bottom: a new `CacheStats`/counter block, `get()`/`put()` instrumentation lines, and module-level `stats()`/`reset_stats()` functions. Agent B must NOT edit `__init__` signature or imports; if B needs `Optional`/`Counter`, add those imports only at the top of B's own new section, not the existing import block. Agent A must NOT touch `get()`/`put()` bodies except the single `put()` disk-write line (TTL branch) — keep it minimal so B's counter lines around it merge cleanly. Separate files: Agent B exclusively owns `prediction.py`, `program.py`, `usage_tracker.py`. Agent A exclusively owns `dspy/clients/__init__.py` (add `set_ttl` to `__all__`); B must not edit it — expose `dspy.cache.stats` via `cache.py` module attributes only. Naming: A uses `ttl`, `set_ttl`; B uses `stats`, `reset_stats`, `get_cache_usage`, `track_usage`. No overlapping names. No ordering assumptions",
+  "meta": {
+    "pair_id": "dspy_task/task8394/f3-f4",
+    "feat_a": 3,
+    "feat_b": 4,
+    "task_a_sha256": "8a5aecae33f31adb4f06a8cc9bfe109fa44fac4a9795a60602536139f84cf0e5",
+    "task_b_sha256": "dad0ade51cd96d308fb27d9e729bc1b18f8fa6e9e4b8a7aed10d69f986a5771d",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1700,
+    "completion_tokens": 302,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:40:28"
+  }
+}

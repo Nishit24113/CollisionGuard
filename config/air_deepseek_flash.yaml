@@ -1,0 +1,8 @@
+# FULL FLASH, cell C: DeepSeek-V4.1-Flash workers (both roles). Otherwise identical to
+# air_glm_flash.yaml, including the same fixed GLM planner (same note text).
+base: air_glm_flash.yaml
+model:
+  name: deepseek-v4-1-flash
+  reasoning_effort: low
+experiment:
+  id: air-deepseek-flash

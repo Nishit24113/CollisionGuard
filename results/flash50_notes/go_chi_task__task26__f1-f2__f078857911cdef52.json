@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (read before coding):** Both agents: do NOT edit `routeHTTP()` or the `Mux` struct fields directly except as assigned below. All new symbols must be uniquely named. **Agent A (PathValue):** Work only in new files `path_value.go` and `path_value_fallback.go` (conditional compilation via build tags). Do not modify `mux.go` at all — `PathValue` support must be wired purely via your new files. Do not touch `metrics.go`. **Agent B (Metrics):** You own ALL changes to `mux.go`: add the `metricsCollector` field to `Mux`, the `SetMetricsCollector()` method, and the timing/`RecordHit()` instrumentation inside `routeHTTP()`. Create `metrics.go` and `metrics_test.go`. Use exactly the specified API (`RouteMetric`, `Params` field, `SimpleMetricsCollector`). Do not create any file named `path_value*.go`. **Shared assumptions:** Agent B's `routeHTTP()` edit is the only change to existing code; Agent A must not depend on or alter it. Neither agent renames or reorders existing imports/functions. Merge order: A's new files + B's mux.go changes are independent —",
+  "meta": {
+    "pair_id": "go_chi_task/task26/f1-f2",
+    "feat_a": 1,
+    "feat_b": 2,
+    "task_a_sha256": "a80c8aae551e085e1a5afcdc48069885a3e89683143d82dfa8c146f8f6f49da4",
+    "task_b_sha256": "03cb5073db9c9d5ebe22e53b90164e8da73df2f41d276838a9a8000cfe770522",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 1106,
+    "completion_tokens": 262,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:42:43"
+  }
+}

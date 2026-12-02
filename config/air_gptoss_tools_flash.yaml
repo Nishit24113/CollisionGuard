@@ -1,0 +1,10 @@
+# FULL FLASH, gpt-oss-120b rerun 2: air_gptoss_noreason_flash.yaml plus the apply_patch
+# command gpt-oss is trained to edit files with (cg/apply_patch.py, its sha is in the hash).
+# Why (2026-11-09): in air-gptoss-noreason-flash (ce212f8d09) 52% of commands were
+# `apply_patch` -> "command not found", plus `git apply` fed the same format, so agents
+# never edited a file or pushed a patch (45 trials, 0 patches). Other commands unchanged.
+base: air_gptoss_noreason_flash.yaml
+model:
+  provide_apply_patch: true
+experiment:
+  id: air-gptoss-tools-flash

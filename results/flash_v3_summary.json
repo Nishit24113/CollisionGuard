@@ -1,0 +1,31 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "subset": "flash",
+  "total_rows": 300,
+  "pairs": 50,
+  "conditions": {
+    "no_note": {
+      "total": 150,
+      "completed": 136,
+      "both_passed": 0,
+      "bothApplied": 22,
+      "oneApplied": 46,
+      "noneApplied": 68,
+      "naiveClean": 12,
+      "unionRescued": 10,
+      "errors": {"None": 136, "trial_timeout": 5, "no_eval_json": 6, "[Errno 7] Argument list too long: 'apptainer'": 3}
+    },
+    "note": {
+      "total": 150,
+      "completed": 111,
+      "both_passed": 0,
+      "bothApplied": 42,
+      "oneApplied": 47,
+      "noneApplied": 22,
+      "naiveClean": 16,
+      "unionRescued": 26,
+      "errors": {"None": 111, "note_gen_failed": 30, "trial_timeout": 3, "no_eval_json": 6}
+    }
+  },
+  "bothApplied_test": {"no_note_rate": 0.1618, "note_rate": 0.3784, "z": 3.865, "p_two_sided": 0.00011}
+}

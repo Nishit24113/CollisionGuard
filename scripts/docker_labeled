@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""`docker` wrapper for the mini-SWE-agent environment in CG_BACKEND=docker mode.
+Adds the per-trial/job labels and the linux/amd64 platform to `docker run`, so
+agent containers are cleaned up with the same scope as eval containers. Every other
+subcommand passes through unchanged."""
+import os
+import sys
+
+a = sys.argv[1:]
+if a and a[0] == "run":
+    extra = ["--platform", os.environ.get("CG_DOCKER_PLATFORM", "linux/amd64"),
+             "--label", f"cg.trial={os.environ.get('CG_INSTANCE_PREFIX', 'cglocal')}",
+             "--label", f"cg.job={os.environ.get('CG_JOB_PREFIX', 'cglocal-')}"]
+    a = ["run", *extra, *a[1:]]
+# Long agent command (`exec ... CID bash -lc <cmd>` over the argv limit): stage via stdin.
+LIMIT = 32 * 1024
+if a and a[0] == "exec" and len(a) >= 3 and a[-2] in ("-c", "-lc") and len(a[-1].encode()) > LIMIT:
+    import subprocess
+    i, opts = 1, []
+    while a[i] in ("-w", "-e"):
+        opts += a[i:i + 2]; i += 2
+    cid, interp = a[i], a[i + 1:-2]
+    path = f"/tmp/cg_cmd_{os.getpid()}.sh"
+    real = os.environ.get("CG_REAL_DOCKER", "docker")
+    if subprocess.run([real, "exec", "-i", cid, "bash", "-c", f"cat > {path}"], input=a[-1].encode()).returncode:
+        sys.exit(1)
+    login = ["-l"] if a[-2] == "-lc" else []
+    rc = subprocess.run([real, "exec", *opts, cid, *interp, *login, path]).returncode
+    subprocess.run([real, "exec", cid, "rm", "-f", path], capture_output=True)
+    sys.exit(rc)
+os.execvp(os.environ.get("CG_REAL_DOCKER", "docker"), ["docker", *a])

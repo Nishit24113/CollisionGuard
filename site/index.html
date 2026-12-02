@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CollisionGuard: Coordination for Parallel Coding Agents</title>
+<meta name="description" content="Do short shared notes help two non-communicating coding agents produce code that merges and passes tests? CollisionGuard, CSE 572.">
+<style>
+  :root{
+    --ink:#121619; --muted:#5c6670; --line:#e4e8ee; --bg:#ffffff; --soft:#f5f7fa;
+    --blue:#2a78d6; --orange:#eb6834; --green:#1a9e6f; --navy:#16233b;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:920px;margin:0 auto;padding:0 22px}
+  nav{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);z-index:10}
+  nav .wrap{display:flex;gap:22px;justify-content:center;padding:12px 22px;font-size:15px;font-weight:600}
+  nav a{color:var(--muted)}
+  header{text-align:center;padding:56px 0 30px;border-bottom:1px solid var(--line)}
+  h1{font-size:40px;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+  h1 .thin{font-weight:500;color:var(--navy)}
+  .sub{font-size:20px;color:var(--muted);max-width:720px;margin:0 auto 22px}
+  .authors{font-size:18px;margin:14px 0 4px}
+  .authors b{font-weight:600}
+  .aff{color:var(--muted);font-size:15px;margin-bottom:22px}
+  .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;
+    padding:10px 18px;border-radius:999px;font-weight:600;font-size:15px}
+  .btn:hover{background:#0f1a2d;text-decoration:none}
+  .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  section{padding:40px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:27px;margin:0 0 14px;letter-spacing:-.01em}
+  h3{font-size:19px;margin:26px 0 6px}
+  p{margin:0 0 14px}
+  figure{margin:22px 0;text-align:center}
+  figure img{max-width:100%;border:1px solid var(--line);border-radius:10px}
+  figcaption{color:var(--muted);font-size:14px;margin-top:10px;text-align:left}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0}
+  .stat{background:var(--soft);border-radius:12px;padding:20px 18px;text-align:center}
+  .stat .big{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.02em}
+  .stat .lbl{color:var(--muted);font-size:14px;margin-top:8px}
+  .b{color:var(--blue)}.o{color:var(--orange)}.g{color:var(--green)}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{font-weight:700;background:var(--soft)}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+  .star{color:var(--blue);font-weight:700}
+  .note{background:#fff8ee;border:1px solid #f0d9b5;border-radius:10px;padding:14px 16px;font-size:15px;color:#6b5636}
+  pre{background:var(--navy);color:#e9edf3;border-radius:10px;padding:16px 18px;overflow:auto;font-size:13px;line-height:1.5}
+  footer{padding:30px 0 60px;color:var(--muted);font-size:14px;text-align:center}
+  @media(max-width:640px){.stats{grid-template-columns:1fr}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a href="#overview">Overview</a><a href="#results">Results</a>
+  <a href="#mechanism">Mechanism</a><a href="#method">CollisionGuard</a><a href="#bibtex">BibTeX</a>
+</div></nav>
+
+<header><div class="wrap">
+  <h1>CollisionGuard<br><span class="thin">Coordination for Parallel Coding Agents</span></h1>
+  <p class="sub">Do short shared notes help two non-communicating coding agents produce code that
+  merges cleanly and passes both features' tests?</p>
+  <p class="authors"><b>Rhythm Arya</b> &nbsp; <b>Krish Patel</b> &nbsp; <b>Nishit Patel</b> &nbsp; <b>Jash Karangiya</b></p>
+  <p class="aff">Arizona State University &nbsp;·&nbsp; CSE 572 Data Mining &nbsp;·&nbsp; Fall 2026</p>
+  <div class="btns">
+    <a class="btn" href="static/collisionguard.pdf">&#128196; Paper (PDF)</a>
+    <a class="btn ghost" href="https://github.com/Nishit24113/CollisionGuard">&lt;/&gt; Code</a>
+  </div>
+</div></header>
+
+<section id="overview"><div class="wrap">
+  <h2>Overview</h2>
+  <p>Teams increasingly run several coding agents in parallel on one codebase. We study the
+  hardest form: two agents each implement a <em>different</em> feature from the same base commit,
+  in isolated containers, with <b>no communication</b>. Their patches must then apply, merge
+  cleanly, and leave <em>both</em> features passing hidden tests. We test a minimal intervention:
+  one shared <b>coordination note</b> of at most 150 words, written by a fixed planner
+  <em>before</em> coding, that tells each agent which files and regions to own.</p>
+  <figure>
+    <img src="static/figs/collisionguard_teaser.png" alt="CollisionGuard setup and mechanism"/>
+    <figcaption><b>Setup.</b> The note is the only difference between the two conditions. Strict
+    joint success requires both patches to apply, a clean raw <code>git</code> merge, and both
+    hidden feature suites to pass on the merged code.</figcaption>
+  </figure>
+  <div class="stats">
+    <div class="stat"><div class="big">46</div><div class="lbl">CooperBench task pairs, 10 repos</div></div>
+    <div class="stat"><div class="big">6</div><div class="lbl">worker models, 276 trials each</div></div>
+    <div class="stat"><div class="big">2&times;3</div><div class="lbl">conditions &times; repetitions</div></div>
+  </div>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <h2>One note, opposite effects across models</h2>
+  <p>The note's effect depends sharply on the worker model: a <b class="b">+25.0&nbsp;pp</b> gain in
+  strict joint success for DeepSeek-V4.1-Flash, down to a significant <b class="o">&minus;13.0&nbsp;pp</b>
+  for Kimi-K2.7-Code, the strongest baseline coder. One intervention, opposite signs &mdash; that
+  variation is the central finding.</p>
+  <figure>
+    <img src="static/figs/model_effects.png" alt="Per-model note effect with confidence intervals"/>
+    <figcaption>Change in strict joint success (no note &rarr; shared note) per model. Whisker:
+    95% repository-clustered bootstrap CI; &#9733; marks intervals that exclude zero.</figcaption>
+  </figure>
+  <table>
+    <tr><th>Model</th><th class="r">no&rarr;note (%)</th><th class="r">&Delta; (pp)</th><th class="r">95% CI</th></tr>
+    <tr><td>DeepSeek-V4.1-Flash</td><td class="r">18.3&rarr;46.8</td><td class="r b">+25.0 <span class="star">&#9733;</span></td><td class="r">[16.1, 36.2]</td></tr>
+    <tr><td>GLM-5.3-Flash</td><td class="r">17.4&rarr;26.1</td><td class="r b">+8.7 <span class="star">&#9733;</span></td><td class="r">[2.7, 13.3]</td></tr>
+    <tr><td>mimo-v2-6-flash</td><td class="r">18.8&rarr;27.5</td><td class="r">+8.7</td><td class="r">[&minus;3.4, 16.0]</td></tr>
+    <tr><td>qwen3-6-35B-A3B</td><td class="r">14.8&rarr;15.9</td><td class="r">+2.2</td><td class="r">[&minus;6.8, 9.4]</td></tr>
+    <tr><td>devstral2-123b</td><td class="r">7.2&rarr;9.4</td><td class="r">+2.2</td><td class="r">[&minus;3.9, 8.1]</td></tr>
+    <tr><td>Kimi-K2.7-Code</td><td class="r">41.3&rarr;28.3</td><td class="r o">&minus;13.0 <span class="star">&#9733;</span></td><td class="r">[&minus;25.3, &minus;1.8]</td></tr>
+  </table>
+  <p class="note">MiniMax-M3 is a partial panel (flat, &Delta;&nbsp;0.0); gpt-oss-120b scored 0 in both
+  arms under this harness (it never produced a usable patch) and is excluded from the note-effect
+  comparison rather than reported as a coordination result.</p>
+</div></section>
+
+<section id="mechanism"><div class="wrap">
+  <h2>Why: the note works by reducing edit overlap</h2>
+  <div class="stats">
+    <div class="stat"><div class="big o">~70%</div><div class="lbl">conflict rate when the two patches edit overlapping lines</div></div>
+    <div class="stat"><div class="big g">0%</div><div class="lbl">conflict when they don't (0 of 124 trials)</div></div>
+    <div class="stat"><div class="big b">0</div><div class="lbl">integration losses: a clean merge never broke correct code</div></div>
+  </div>
+  <p>Pooling GLM and DeepSeek (533 trials), merge conflicts are near-deterministic in whether the
+  two patches touch overlapping hunks. The note helps exactly as much as it pulls edits apart:
+  it cuts the overlapping-hunk rate by 16&nbsp;pp for GLM, 34&nbsp;pp for DeepSeek, and 43&nbsp;pp
+  for mimo. Kimi already localizes its edits, so it gains nothing and instead pays a
+  <em>coordination tax</em> by under-implementing to stay in bounds.</p>
+  <p>Running each patch <em>alone</em> on the base repo shows every remaining clean-merge failure
+  had a feature already wrong in isolation &mdash; the open problem is functional capability, not
+  merging. Conditional on both features being correct alone, the note lifts joint success from
+  33% to 53% (GLM) and 29% to 80% (DeepSeek).</p>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <h2>CollisionGuard: allocating notes by predicted change</h2>
+  <p>Because the note can help or hurt, the useful question is not which pairs are risky but which
+  pairs the note would <em>change</em>. CollisionGuard probes each agent's intended plan with and
+  without the note &mdash; before any code &mdash; and ranks pairs by the predicted difference
+  (requirement preservation and compatibility, or predicted edit-overlap reduction). Under a note
+  budget, the top-ranked pairs get notes.</p>
+  <table>
+    <tr><th>Selector (25% budget)</th><th class="r">GLM</th><th class="r">DeepSeek</th></tr>
+    <tr><td>direct LLM forecast</td><td class="r o">&minus;3.4</td><td class="r">&minus;0.2</td></tr>
+    <tr><td>no-note risk</td><td class="r">&minus;1.3</td><td class="r">+4.4</td></tr>
+    <tr><td>CollisionGuard &mdash; plan probe</td><td class="r">+2.4</td><td class="r">+4.4</td></tr>
+    <tr><td>CollisionGuard &mdash; graded</td><td class="r">&mdash;</td><td class="r b">+5.9 <span class="star">&#9733;</span></td></tr>
+    <tr><td><em>oracle (ceiling)</em></td><td class="r">+10.7</td><td class="r">+15.0</td></tr>
+  </table>
+  <p>Values are policy value minus random allocation (pp) on frozen outcomes; &#9733; marks a 95%
+  CI above zero. The graded selector beats random by <b class="b">+5.9&nbsp;pp</b> on DeepSeek
+  (CI [+0.7, +11.1]) and <b>+5.3&nbsp;pp</b> at a 10% budget, while <b>never</b> selecting a pair
+  the note would harm &mdash; where the obvious direct-forecast baseline does worse than random.</p>
+  <p>Across GLM, DeepSeek and mimo, 9 pairs are harmed by the note. At a 25% budget the plan probe
+  gives notes to 2 of them and the intended-edit probe to 1, against 3&ndash;5 for risk ranking and
+  the LLM forecasts. On mimo neither probe is harm-free.</p>
+  <img src="static/figs/harm_analysis.png" alt="Bar charts per model: number of harmed pairs each selector gives a note at 10, 25 and 50 percent budgets" style="max-width:100%">
+</div></section>
+
+<section id="bibtex"><div class="wrap">
+  <h2>BibTeX</h2>
+<pre>@misc{collisionguard2026,
+  title  = {CollisionGuard: Evaluating Short Coordination Notes for Parallel Coding Agents},
+  author = {Arya, Rhythm and Patel, Krish and Patel, Nishit and Karangiya, Jash},
+  year   = {2026},
+  note   = {CSE 572, Arizona State University}
+}</pre>
+</div></section>
+
+<footer><div class="wrap">
+  CollisionGuard &middot; CSE 572 Data Mining &middot; Fall 2026 &middot;
+  built on CooperBench. Every number traces to the released result logs.
+</div></footer>
+</body>
+</html>

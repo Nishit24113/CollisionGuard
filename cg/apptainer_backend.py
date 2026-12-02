@@ -21,6 +21,41 @@ import uuid
 SIF_DIR = os.environ.get("CG_SIF_DIR", os.path.expandvars("/scratch/$USER/collisionguard/sif"))
 GITCONFIG = os.path.join(SIF_DIR, "cg_gitconfig")        # safe.directory=* for in-container git
 
+# Upstream _write_patch inlines a base64 patch into `bash -c "<script>"`. Passed as
+# one argv element to `apptainer exec`, a large patch hits the kernel's per-argument
+# limit (MAX_ARG_STRLEN = 128 KiB on Linux) -> "[Errno 7] Argument list too long".
+# Above this size we ship the script over stdin instead. Kept well under the limit.
+ARGV_SCRIPT_LIMIT = 32 * 1024
+
+
+def instance_prefix() -> str:
+    """Prefix for every Apptainer instance we start, so cleanup can be scoped to
+    THIS job/trial instead of `apptainer instance stop -a` (which kills other jobs
+    of the same user on a shared node). Set per trial by cg.run_experiment."""
+    p = os.environ.get("CG_INSTANCE_PREFIX")
+    if p:
+        return p
+    return f"cg{os.environ.get('SLURM_JOB_ID', 'local')}"
+
+
+def list_instances(prefix: str) -> list[str]:
+    r = subprocess.run(["apptainer", "instance", "list"], capture_output=True, text=True)
+    names = []
+    for line in (r.stdout or "").splitlines()[1:]:          # skip header
+        parts = line.split()
+        if parts and parts[0].startswith(prefix):
+            names.append(parts[0])
+    return names
+
+
+def stop_instances(prefix: str) -> list[str]:
+    """Stop only instances whose name starts with `prefix`. Returns names stopped."""
+    names = list_instances(prefix)
+    for n in names:
+        subprocess.run(["apptainer", "instance", "stop", n],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return names
+
 
 def _ensure_gitconfig() -> None:
     try:
@@ -61,16 +96,34 @@ class ApptainerSandbox:
         self._workdir = workdir
         self._timeout = timeout
 
-    def exec(self, *args: str) -> ApptainerExecResult:
-        cmd = ["apptainer", "exec", "--pwd", self._workdir,
-               "--env", "GIT_CONFIG_GLOBAL=/tmp/cg_gitconfig",
-               f"instance://{self._instance}", *args]
+    def _base(self) -> list[str]:
+        return ["apptainer", "exec", "--pwd", self._workdir,
+                "--env", "GIT_CONFIG_GLOBAL=/tmp/cg_gitconfig",
+                f"instance://{self._instance}"]
+
+    def _run(self, argv: list[str], stdin: bytes | None = None) -> ApptainerExecResult:
         try:
-            r = subprocess.run(cmd, capture_output=True, timeout=self._timeout)
+            r = subprocess.run(self._base() + argv, input=stdin, capture_output=True,
+                               timeout=self._timeout)
         except subprocess.TimeoutExpired:
             return ApptainerExecResult(-1, f"Command timed out after {self._timeout} seconds")
         out = (r.stdout or b"") + (r.stderr or b"")
         return ApptainerExecResult(r.returncode, out.decode("utf-8", errors="replace"))
+
+    def exec(self, *args: str) -> ApptainerExecResult:
+        if len(args) == 3 and args[0] == "bash" and args[1] == "-c" \
+                and len(args[2].encode()) > ARGV_SCRIPT_LIMIT:
+            # Large script: stage it inside the container via stdin, then run the file.
+            # Two steps (not `bash -s`) so commands in the script can't read their
+            # own remaining source from stdin.
+            path = f"/tmp/cg_script_{uuid.uuid4().hex[:8]}.sh"
+            staged = self._run(["bash", "-c", f"cat > {path}"], stdin=args[2].encode())
+            if staged.returncode != 0:
+                return staged
+            res = self._run(["bash", path])
+            self._run(["rm", "-f", path])
+            return res
+        return self._run(list(args))
 
     def terminate(self) -> None:
         subprocess.run(["apptainer", "instance", "stop", self._instance],
@@ -85,10 +138,10 @@ class ApptainerBackend:
             raise FileNotFoundError(
                 f"No Apptainer artifact for image {image} at {art}. "
                 f"Build it: bash scripts/build_apptainer.sh <repo_task> <taskN>")
-        name = "cgeval-" + uuid.uuid4().hex[:8]
+        name = f"{instance_prefix()}-eval-{uuid.uuid4().hex[:8]}"
         _ensure_gitconfig()
         r = subprocess.run(
-            ["apptainer", "instance", "start", "--fakeroot", "--writable-tmpfs", "--no-home",
+            ["apptainer", "instance", "start", "--fakeroot", "--ignore-fakeroot-command", "--writable-tmpfs", "--no-home",
              "--bind", f"{GITCONFIG}:/tmp/cg_gitconfig", art, name],
             capture_output=True, text=True)
         if r.returncode != 0:

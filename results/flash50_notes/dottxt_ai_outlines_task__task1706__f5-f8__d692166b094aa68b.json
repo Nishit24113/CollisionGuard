@@ -1,0 +1,26 @@
+{
+  "note": "**Coordination note (both agents read before coding):** Both features touch `outlines/backends/xgrammar.py`. To avoid conflicts: - **Agent A (custom tensor adapter):** Owns ALL changes to `XGrammarLogitsProcessor.__init__` and `XGrammarBackend` method signatures. Add only optional keyword params (`tensor_library_name=\"torch\"`, `custom_adapter=None`) at the END of each signature, plus your validation block at the end of `__init__`. Also edit `outlines/processors/base_logits_processor.py` and `outlines/processors/tensor_adapters/__init__.py` (add `TensorAdapter` export). - **Agent B (memory tracking):** Do NOT edit `__init__` signature or backend method signatures. Instead, add a separate clearly-marked region at the END of `XGrammarLogitsProcessor.__init__` body (after Agent A's validation block): `self.track_memory_usage = False` plus your stats init. Add your new methods (`_get_memory_usage`, `_update_memory_stats`, `get_memory_stats`) as new methods at the END of the class. For `process_logits` and `reset`, append guarded blocks (`if getattr(self, \"track_memory_usage\", False):`) at the end of existing method bodies — do not modify existing lines. Backend methods: do not add the `track_memory_usage` param; read it via `**kwargs` if",
+  "meta": {
+    "pair_id": "dottxt_ai_outlines_task/task1706/f5-f8",
+    "feat_a": 5,
+    "feat_b": 8,
+    "task_a_sha256": "1743f387bd1c046d29e7c0bdbc26f9ee7affdbf1ca6fed5958aa2d624f5b0b19",
+    "task_b_sha256": "17bf4a0f7cc17ce2f29b7c8a70ecc4d23ac07ba06fd7682a28f8ad69dc034aa1",
+    "prompt_version": "v3",
+    "prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "planner_model": "glm-5-3-flash",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "max_tokens": 4096,
+    "seed": 0,
+    "cap": 150,
+    "server_model": "glm-5-3-flash",
+    "finish_reason": "stop",
+    "prompt_tokens": 2173,
+    "completion_tokens": 331,
+    "reasoning_tokens": null,
+    "attempts": 1,
+    "errors": [],
+    "created_at": "2026-11-08T01:45:59"
+  }
+}

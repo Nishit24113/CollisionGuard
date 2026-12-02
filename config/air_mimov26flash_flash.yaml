@@ -1,0 +1,13 @@
+# FULL FLASH, overnight queue cell: mimo-v2-6-flash workers (both roles), mini-SWE-agent, raw merge,
+# all 50 flash pairs, 3 reps. Identical to air_glm_flash.yaml except the worker model
+# (same fixed GLM planner, so the same notes: results/flash50_notes/).
+# Passed cg.preflight 2026-11-09 (results/preflight_candidates/mimo-v2-6-flash.json).
+base: air_glm_flash.yaml
+model:
+  name: mimo-v2-6-flash
+  reasoning_effort: null
+experiment:
+  id: air-mimov26flash-flash
+  # No per-trial wall-time limit (user decision 2026-11-09, set before this cell's full run).
+  # Trials are still bounded by step_limit 100 and the proxy's per-request timeout.
+  trial_timeout_s: 0
