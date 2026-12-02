@@ -1,2 +1,0 @@
-# Optional CUDA serving profile (not on the primary Air path).
-vllm>=0.6
