@@ -33,6 +33,8 @@ tmp/
 data/cpp/
 artifacts/cpp*
 .venv-cpp/
+.venv/
+docs/paper/build/
 
 # secrets and local agent config
 .env

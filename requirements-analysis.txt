@@ -1,0 +1,3 @@
+# Optional dependencies for offline analysis and figure generation.
+-r requirements-cpp.txt
+matplotlib>=3.8
