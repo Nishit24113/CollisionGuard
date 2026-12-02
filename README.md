@@ -130,7 +130,6 @@ scripts/            Slurm jobs and analysis: cell_tables, adherence, bothalone, 
 results/            per-model tables, mechanism analyses, selector replays (see results/README.md)
 artifacts/          STRUCT probe scores per model
 docs/               paper, figures and logos
-site/               static project page
 tests/              model-free unit tests
 ```
 
@@ -157,9 +156,6 @@ python scripts/bothalone.py   experiments/<cell>      # needs cg.standalone outp
 
 Running new trials needs ASU Sol (Slurm + Apptainer) and an ASU AI gateway key. The Slurm
 jobs are in `scripts/`. Keys stay in the shell, never in files.
-
-`requirements-analysis.txt` (learned baselines) and `requirements-cuda.txt` (optional local
-vLLM serving) are not needed for the main pipeline.
 
 ## Reproducibility
 
