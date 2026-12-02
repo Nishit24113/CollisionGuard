@@ -44,3 +44,7 @@ docs/paper/*.blg
 docs/paper/*.out
 docs/paper/collisionguard.bib
 site/_preview.png
+# CPP generated manifests contain task text / cached treatments; keep them local.
+data/cpp/
+artifacts/cpp*
+.venv-cpp/

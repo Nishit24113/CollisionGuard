@@ -133,7 +133,8 @@ site/               static project page
 tests/              model-free unit tests
 ```
 
-The CPP selector lives on branch `research/cpp-v1`.
+The CPP selector is `cg/cpp/` (`python -m cg.cpp`, extra deps in `requirements-cpp.txt`);
+its run plan is [`docs/CPP_RUN_PLAN.md`](docs/CPP_RUN_PLAN.md).
 
 ## Getting started
 

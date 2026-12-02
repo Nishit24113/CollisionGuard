@@ -1,0 +1,21 @@
+# CPP v1.1 (2026-11-10): v1 + quote_grounding whitespace_drop. Reason: the v1 mechanical
+# pilot scored 0/4 pairs because one non-exact requirement quote failed a whole sketch
+# (17/86 quotes; 7 whitespace-only). Fixed before any outcome evaluation. Never put keys here.
+api_base: https://openai.rc.asu.edu/v1
+api_key_env: CG_API_KEY
+assessor_model: glm-5-3-flash
+primary_worker_models: [glm-5-3-flash, deepseek-v4-1-flash]
+excluded_worker_models: [gpt-oss-120b]
+k: 2
+request_timeout_s: 900
+attempts_per_request: 3
+cost_headers: [x-litellm-response-cost, x-request-cost, x-response-cost, x-cost-usd]
+probe_settings:
+  temperature: 0.4
+  max_tokens: 4096
+  reasoning_effort: low
+assessor_settings:
+  temperature: 0.0
+  max_tokens: 4096
+  reasoning_effort: low
+quote_grounding: whitespace_drop
