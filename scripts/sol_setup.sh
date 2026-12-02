@@ -44,4 +44,4 @@ python -m cg.provenance --record logs/setup_provenance.json
 chmod +x scripts/docker2apptainer
 echo
 echo "setup OK. Next: build images (sbatch scripts/build_sif_job.sbatch config/images.txt),"
-echo "then the evaluator gate (MODE=controls sbatch scripts/run_eval_cpu.sbatch). See docs/SOL_RUNBOOK.md"
+echo "then the evaluator gate (MODE=controls sbatch scripts/run_eval_cpu.sbatch)."
