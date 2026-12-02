@@ -93,9 +93,9 @@
       "strategy": "raw"
     },
     "paths": {
-      "cooperbench_root": "/home/krish/CollisionGuard",
-      "notes_dir": "/home/krish/CollisionGuard/notes_v2",
-      "runs_root": "/home/krish/CollisionGuard/experiments"
+      "cooperbench_root": "/home/USER/CollisionGuard",
+      "notes_dir": "/home/USER/CollisionGuard/notes_v2",
+      "runs_root": "/home/USER/CollisionGuard/experiments"
     }
   }
 }

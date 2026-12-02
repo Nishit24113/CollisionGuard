@@ -27,7 +27,7 @@ cg_stop_job_instances() {
 
 # Durable backup of the SMALL experiment records (rows, attempts, notes, identity,
 # manifest, proxy logs, env). Large cooperbench logs (cglogs/, views/) stay on
-# /scratch: archive them yourself (see docs/SOL_RUNBOOK.md, "Retrieve").
+# /scratch: archive them yourself.
 # CG_DURABLE_DIR defaults to $HOME/collisionguard_results (backed up, small quota).
 CG_DURABLE_DIR="${CG_DURABLE_DIR:-$HOME/collisionguard_results}"
 cg_backup() {

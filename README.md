@@ -26,6 +26,7 @@ Arizona State University · CSE 572 Data Mining · Fall 2026
 
 <p align="center">
   <a href="#abstract">Abstract</a> ·
+  <a href="#data">Data</a> ·
   <a href="#key-results">Results</a> ·
   <a href="#how-it-works">Method</a> ·
   <a href="#getting-started">Getting started</a> ·
@@ -44,8 +45,26 @@ words, written by a planner model before coding, that tells each agent which fil
 regions it owns. Both agents get the same note; nothing else changes.
 
 **Data:** 46 task pairs from 10 repositories in the CooperBench `flash` subset.
-**Design:** 46 pairs × {no note, note} × 3 repetitions = 276 trials per worker model, paired
+**Design:** 46 pairs × {no note, note} × 3 repetitions = 276 scheduled eligible trials per worker model, paired
 within pair. Confidence intervals come from a 10k-draw repository-clustered bootstrap.
+
+## Data
+
+We use the `flash` subset of [CooperBench](https://github.com/cooperbench/CooperBench) (version
+0.0.29, cooperative setting). Of its 50 task pairs we evaluate 46, spread across 10 repositories.
+The four Typst pairs were excluded for every model because their reference builds ran out of
+container memory.
+
+Each task pair contains:
+
+- a shared starting commit of one repository,
+- two feature requests, one for each agent,
+- a hidden test suite for each feature.
+
+The largest repositories are Jinja (12 pairs) and Click (11), followed by Pillow (6), Outlines (4),
+tiktoken (3), and five repositories with two pairs each. The projects are mostly Python, with a small
+Go component. The evaluated pairs and their task-file fingerprints are listed in
+[`results/flash50_manifest.json`](results/flash50_manifest.json).
 
 ## Key results
 
@@ -70,27 +89,28 @@ within pair. Confidence intervals come from a 10k-draw repository-clustered boot
 
 </details>
 
-**2. Conflicts are decided by edit overlap.** When the two patches touch overlapping hunks,
-most merges conflict. When they do not, none conflict. The note helps exactly as much as it
-pulls edits apart, and it costs a *coordination tax*: some agents stay in bounds by doing less.
+**2. Merge conflicts were concentrated in trials with measured edit overlap.** Across five
+models, Git reported conflicts in 626 of 883 trials with overlapping hunks and in 0 of 456
+trials without detected overlap.
 
 <p align="center">
   <img src="docs/assets/figs/mechanism.png" alt="Left: merge conflicts in 626 of 883 attempts with overlapping hunks and 0 of 456 without. Right: per model, reduction in overlapping edits against change in strict success." width="900">
 </p>
 
-**3. Clean merges do not break correct code.** Running each patch alone on the base repository
-shows every clean-merge test failure had at least one feature already wrong on its own.
+**3. Standalone tests explain most failures after a clean merge.** Across four models,
+205 of the 206 clean merges that failed tests included a patch that failed its own feature
+suite on the base repository. In the remaining MiMo case, both patches passed separately
+and failed when merged.
 
 <p align="center">
   <img src="docs/assets/figs/capability_gap.png" alt="Per model, the rate at which both patches pass when tested alone, next to strict joint success after merging, with and without a note." width="900">
 </p>
 
-**4. Spend notes where they change behaviour.** CollisionGuard probes each agent's plan with
-and without the note before any code is written, and gives notes to the pairs whose plans
-change most. The graded probe (CPP<sub>g</sub>) beats random allocation on DeepSeek by
-**+5.9 pp** (95% CI [+0.7, +11.1]) at a 25% budget in the global replay, and by +4.9 pp
-when each repository is held out (figure below). A direct LLM forecast is significantly
-worse than random on GLM.
+**4. Selective note allocation helped DeepSeek in replay.** CollisionGuard probes each
+agent’s plan with and without the note before coding. At a 25% budget, CPP improved on
+random allocation by **+4.9 pp** for DeepSeek (95% CI [+1.1, +8.3]) and **+0.8 pp** for
+GLM (95% CI [−3.5, +2.9]) in repository-held-out replay of recorded trials. Probe-based
+risk matched the DeepSeek point estimate.
 
 <p align="center">
   <img src="docs/assets/figs/selector.png" alt="Change in strict joint success versus random allocation at a 25% note budget, repository-held-out replay, for each selection policy on DeepSeek and GLM, with 95% intervals." width="900">
@@ -129,21 +149,19 @@ config/             frozen cell configs (the config hash names the experiment)
 scripts/            Slurm jobs and analysis: cell_tables, adherence, bothalone, selector_eval
 results/            per-model tables, mechanism analyses, selector replays (see results/README.md)
 artifacts/          STRUCT probe scores per model
-docs/               runbooks, run log, paper, team method pack (see docs/README.md)
-site/               static project page
+docs/               paper and source figures, contributions, reproduction instructions
 tests/              model-free unit tests
 ```
 
-The CPP selector is `cg/cpp/` (`python -m cg.cpp`, extra deps in `requirements-cpp.txt`);
-its run plan is [`docs/CPP_RUN_PLAN.md`](docs/CPP_RUN_PLAN.md).
+The CPP selector is `cg/cpp/` (`python -m cg.cpp`, extra deps in `requirements-cpp.txt`).
 
 ## Getting started
 
-Tests and all analysis scripts run without a model or API key:
+Run the model-free tests with Python 3.12.
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
+python3.12 -m venv .venv && . .venv/bin/activate
+python -m pip install -r requirements.txt -r requirements-cpp.txt
 python -m pytest -q tests
 ```
 
@@ -156,16 +174,11 @@ python scripts/adherence.py   experiments/<cell>      # edit overlap -> conflict
 python scripts/bothalone.py   experiments/<cell>      # needs cg.standalone output first
 ```
 
-Running new trials needs ASU Sol (Slurm + Apptainer) and an ASU AI gateway key. Follow
-[`docs/SOL_RUNBOOK.md`](docs/SOL_RUNBOOK.md); the per-model pipeline is
-[`docs/team/METHOD_PACK.md`](docs/team/METHOD_PACK.md). Keys stay in the shell, never in files.
-
-`requirements-analysis.txt` (learned baselines) and `requirements-cuda.txt` (optional local
-vLLM serving) are not needed for the main pipeline.
+See the [reproduction guide](docs/REPRODUCIBILITY.md) for the offline analysis
+dependencies, Docker and Sol setup, trial inputs, and paper build instructions.
 
 ## Reproducibility
 
-- Every decision and incident is logged with a date in [`docs/RUN_FLASH50.md`](docs/RUN_FLASH50.md).
 - Infrastructure failures (time-outs, evaluator crashes) are recorded as missing, never as
   coding failures.
 - Notes are generated once per pair and cached in `results/flash50_notes/`.
@@ -173,17 +186,12 @@ vLLM serving) are not needed for the main pipeline.
 
 ## Author contributions
 
-Roles follow the CSE 572 team roles; contributions are taken from the commit history and the
-team task files in `docs/team/`.
+- **Rhythm Arya** coordinated the study and led the baseline pipeline, CPP implementation, and presentation of the results.
+- **Krish Patel** led the MiniMax experiment, analysis, and final repository cleanup.
+- **Nishit Patel** led the benchmark and cluster integration, Gaudi pilot, and Devstral experiment.
+- **Jash Karangiya** led Kimi and compatibility runs, the analysis of pairs that did worse with a note, and branch integration.
 
-| Author | Role | Contributions |
-|---|---|---|
-| **Rhythm Arya** | Project lead, experiment architect | Baselines-first pipeline with the strict evaluator and ASU AI-gateway runs; GLM-5.3, DeepSeek-V4.1, mimo-v2.6 and qwen3.6 cells; edit-overlap and both-alone mechanism analyses; CollisionGuard selector (CPP v1.1 and graded v2, STRUCT probe) and replay evaluator; paper draft, slide deck and teaser figures; team method pack and task split |
-| **Krish Patel** | Model runs, controls | MiniMax-M3 cell on ASU Sol (raw trials, final tables, run log, analysis script); control conditions on GLM (peer-info and generic same-length notes, in progress) |
-| **Nishit Patel** | Software architect, data | Original CooperBench integration and Slurm + Apptainer harness; Gaudi (HPU) runner and flash_v3 pilot with 300 raw trial rows; `cg.report`, union-merge and per-trial timeout tooling; devstral2-123B cell |
-| **Jash Karangiya** | HPC runs, analysis, documentation | Kimi-K2.7-Code, gpt-oss-120b and north-mini cells on ASU Sol, with Sol and gpt-oss harness fixes; found and contained an API-key exposure in trajectories; Kimi edit-overlap analysis; cross-model harmed-pair / selector-safety analysis; oral-check narration; repository documentation |
-
-All authors contributed to the proposal, progress report and final report.
+See [team contributions](docs/CONTRIBUTIONS.md) for evidence, handoffs, and the status of planned work.
 
 ## Acknowledgements
 

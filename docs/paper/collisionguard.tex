@@ -1,325 +1,186 @@
-\documentclass[sigconf,nonacm,balance=false]{acmart}
-% CollisionGuard — full paper draft (2026-11-18). Self-contained: compile with
-%   pdflatex collisionguard ; bibtex collisionguard ; pdflatex x2
-% Every reported number traces to the committed results in results/*.md and
-% docs/RUN_FLASH50.md. Figures are committed under docs/paper/figs/.
-\usepackage{amsmath,booktabs,tabularx,array,graphicx,placeins,enumitem}
-\IfFileExists{libertine.sty}{}{\usepackage{lmodern}}
-\setcopyright{none}
+\documentclass[sigconf,authorversion,nonacm]{acmart}
 \settopmatter{printacmref=false,printfolios=true,authorsperrow=4}
-\acmDOI{}\acmISBN{}\acmConference{}{}{}
-\definecolor{CGTeal}{HTML}{087E8B}\definecolor{CGInk}{HTML}{20364D}
-\hypersetup{colorlinks=true,linkcolor=CGTeal,citecolor=CGTeal,urlcolor=CGTeal}
-\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\newcommand{\pp}{\,pp}
+\setcopyright{none}
+\usepackage{amsmath,booktabs,graphicx,float,placeins}
+\graphicspath{{figs/}{./}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\newcommand{\pp}{\,\mathrm{pp}}
 
-\begin{filecontents}{collisionguard.bib}
-@inproceedings{cooperbench,title={{CooperBench}: Why Coding Agents Cannot be Your Teammates Yet},author={Khatua, Arpandeep and others},booktitle={arXiv:2601.13295},year={2026}}
-@inproceedings{swebench,title={{SWE-bench}: Can Language Models Resolve Real-World {GitHub} Issues?},author={Jimenez, Carlos E. and Yang, John and Wettig, Alexander and Yao, Shunyu and Pei, Kexin and Press, Ofir and Narasimhan, Karthik},booktitle={ICLR},year={2024}}
-@inproceedings{sweagent,title={{SWE-agent}: Agent-Computer Interfaces Enable Automated Software Engineering},author={Yang, John and Jimenez, Carlos E. and Wettig, Alexander and Lieret, Kilian and Yao, Shunyu and Narasimhan, Karthik and Press, Ofir},booktitle={NeurIPS},year={2024}}
-@misc{minisweagent,title={mini-{SWE}-agent: The 100-line {AI} agent that solves {GitHub} issues},author={{SWE-agent team}},year={2025},howpublished={\url{https://github.com/SWE-agent/mini-swe-agent}}}
-@misc{glm5,title={{GLM-5}: From Vibe Coding to Agentic Engineering},author={{GLM-5 Team}},year={2026},howpublished={arXiv:2602.15763}}
-@misc{deepseekv3,title={{DeepSeek-V3} Technical Report},author={{DeepSeek-AI}},year={2024},howpublished={arXiv:2412.19437}}
-@misc{kimicard,title={{Kimi-K2.7-Code} Model Card},author={{Moonshot AI}},year={2026},howpublished={\url{https://huggingface.co/moonshotai}}}
-@misc{minimaxcard,title={{MiniMax-M3} Model Card},author={{MiniMax}},year={2026},howpublished={\url{https://huggingface.co/MiniMaxAI}}}
-@misc{gptoss,title={{gpt-oss-120b} Model Card},author={{OpenAI}},year={2025},howpublished={\url{https://huggingface.co/openai/gpt-oss-120b}}}
-@misc{litellm,title={{LiteLLM}},author={{BerriAI}},year={2025},howpublished={\url{https://github.com/BerriAI/litellm}}}
-@article{docker,title={Docker: Lightweight {Linux} Containers for Consistent Development and Deployment},author={Merkel, Dirk},journal={Linux Journal},volume={2014},number={239},year={2014}}
-@book{efron1993,title={An Introduction to the Bootstrap},author={Efron, Bradley and Tibshirani, Robert J.},publisher={Chapman \& Hall/CRC},year={1993}}
-@article{cameron2008,title={Bootstrap-Based Improvements for Inference with Clustered Errors},author={Cameron, A. Colin and Gelbach, Jonah B. and Miller, Douglas L.},journal={Review of Economics and Statistics},volume={90},number={3},pages={414--427},year={2008}}
-@article{kunzel2019,title={Metalearners for Estimating Heterogeneous Treatment Effects Using Machine Learning},author={K{\"u}nzel, S{\"o}ren R. and Sekhon, Jasjeet S. and Bickel, Peter J. and Yu, Bin},journal={PNAS},volume={116},number={10},pages={4156--4165},year={2019}}
-@article{verbeken2025,title={Uplift Model Evaluation with Ordinal Dominance Graphs},author={Verbeken, Brecht and Guerry, Marie-Anne and Verbeke, Wouter and Verboven, Sam},journal={JMLR},volume={26},number={90},year={2025}}
-@inproceedings{metagpt,title={{MetaGPT}: Meta Programming for a Multi-Agent Collaborative Framework},author={Hong, Sirui and others},booktitle={ICLR},year={2024}}
-@inproceedings{chatdev,title={{ChatDev}: Communicative Agents for Software Development},author={Qian, Chen and others},booktitle={ACL},year={2024}}
-@misc{asuair,title={{ASU} {AI} gateway and Voyager {API}-key documentation},author={{Research Computing, Arizona State University}},year={2026},howpublished={\url{https://docs.rc.asu.edu/ai/api/}}}
+\begin{filecontents}[overwrite]{cg_final_refs.bib}
+@misc{cooperbench, author={Khatua, Arpandeep and Zhu, Hao and Tran, Peter and Prabhudesai, Arya and Sadrieh, Frederic and Lieberwirth, Johann K. and Yu, Xinkai and Fu, Yicheng and Ryan, Michael J. and Pei, Jiaxin and Yang, Diyi}, title={{CooperBench}: Why Coding Agents Cannot be Your Teammates Yet}, howpublished={arXiv:2601.13295}, year={2026}, doi={10.48550/arXiv.2601.13295}}
+@misc{parallact, author={Mediratta, Rishabh and Xiao, Lingyun and Stone, Peter and Biswas, Joydeep and Stengel-Eskin, Elias}, title={Decentralized Multi-Agent Coordination and Communication in Shared Codebases}, howpublished={arXiv:2611.00314}, year={2026}, doi={10.48550/arXiv.2611.00314}}
+@inproceedings{swebench, author={Jimenez, Carlos E. and Yang, John and Wettig, Alexander and Yao, Shunyu and Pei, Kexin and Press, Ofir and Narasimhan, Karthik}, title={{SWE-bench}: Can Language Models Resolve Real-World {GitHub} Issues?}, booktitle={International Conference on Learning Representations}, publisher={International Conference on Learning Representations}, pages={54107--54157}, year={2024}, url={https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html}}
+@inproceedings{sweagent, author={Yang, John and Jimenez, Carlos E. and Wettig, Alexander and Lieret, Kilian and Yao, Shunyu and Narasimhan, Karthik and Press, Ofir}, title={{SWE-agent}: Agent-Computer Interfaces Enable Automated Software Engineering}, booktitle={Advances in Neural Information Processing Systems}, volume={37}, publisher={Curran Associates, Inc.}, pages={50528--50652}, year={2024}, doi={10.52202/079017-1601}}
+@misc{minisweagent, author={{SWE-agent team}}, title={{mini-SWE-agent}}, year={2025}, url={https://github.com/SWE-agent/mini-swe-agent}}
+@inproceedings{chatdev, author={Qian, Chen and Liu, Wei and Liu, Hongzhang and Chen, Nuo and Dang, Yufan and Li, Jiahao and Yang, Cheng and Chen, Weize and Su, Yusheng and Xu, Xin Cong and Liu, Deyi and Li, Zhiyuan and Sun, Maosong}, title={{ChatDev}: Communicative Agents for Software Development}, booktitle={Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics}, publisher={Association for Computational Linguistics}, address={Bangkok, Thailand}, pages={15174--15186}, year={2024}, doi={10.18653/v1/2024.acl-long.810}}
+@article{kunzel, author={K{\"u}nzel, S{\"o}ren R. and Sekhon, Jasjeet S. and Bickel, Peter J. and Yu, Bin}, title={Metalearners for Estimating Heterogeneous Treatment Effects Using Machine Learning}, journal={Proceedings of the National Academy of Sciences}, volume={116}, number={10}, pages={4156--4165}, year={2019}, doi={10.1073/pnas.1804597116}}
+@article{verbeken, author={Verbeken, Brecht and Guerry, Marie-Anne and Verbeke, Wouter and Verboven, Sam}, title={Uplift Model Evaluation with Ordinal Dominance Graphs}, journal={Journal of Machine Learning Research}, volume={26}, number={90}, pages={1--56}, year={2025}, url={https://www.jmlr.org/papers/v26/22-1455.html}}
+@article{cameron, author={Cameron, A. Colin and Gelbach, Jonah B. and Miller, Douglas L.}, title={Bootstrap-Based Improvements for Inference with Clustered Errors}, journal={The Review of Economics and Statistics}, volume={90}, number={3}, pages={414--427}, year={2008}, doi={10.1162/rest.90.3.414}}
 \end{filecontents}
 
-\title[CollisionGuard: Coordination for Parallel Coding Agents]{CollisionGuard: Evaluating Short Coordination Notes for Parallel Coding Agents}
-\author{Rhythm Arya}\email{rarya124@asu.edu}\affiliation{\institution{Arizona State University}\city{Tempe}\state{Arizona}\country{USA}}
-\author{Krish Patel}\email{kpate385@asu.edu}\affiliation{\institution{Arizona State University}\city{Tempe}\state{Arizona}\country{USA}}
-\author{Nishit Patel}\email{npate230@asu.edu}\affiliation{\institution{Arizona State University}\city{Tempe}\state{Arizona}\country{USA}}
-\author{Jash Karangiya}\email{jkarangi@asu.edu}\affiliation{\institution{Arizona State University}\city{Tempe}\state{Arizona}\country{USA}}
+\title{CollisionGuard: Evaluating Short Coordination Notes for Parallel Coding Agents}
+\author{Rhythm Arya}
+\email{rarya124@asu.edu}
+\affiliation{\institution{Arizona State University}\city{Tempe}\state{Arizona}\country{USA}}
+\author{Krish Patel}
+\email{kpate385@asu.edu}
+\affiliation{\institution{Arizona State University}\city{Tempe}\state{Arizona}\country{USA}}
+\author{Nishit Patel}
+\email{npate230@asu.edu}
+\affiliation{\institution{Arizona State University}\city{Tempe}\state{Arizona}\country{USA}}
+\author{Jash Karangiya}
+\email{jkarangi@asu.edu}
+\affiliation{\institution{Arizona State University}\city{Tempe}\state{Arizona}\country{USA}}
 \renewcommand{\shortauthors}{Arya et al.}
 
 \begin{document}
 \begin{abstract}
-Coding agents increasingly work in parallel on one repository, yet their independently
-developed changes can conflict or fail when combined. We study a minimal coordination
-intervention: a single shared note of at most 150 words, written by a planner model before
-coding, that tells each of two non-communicating agents which files and regions to own. On
-46 paired CooperBench feature tasks with hidden tests and a strict raw-merge endpoint
-(46 pairs $\times$ 2 conditions $\times$ 3 repetitions per model), the note's effect depends
-sharply on the worker model: from a $+25.0$ percentage-point gain in strict joint success for
-DeepSeek-V4.1-Flash down to a significant $-13.0$ for the strongest baseline, Kimi-K2.7-Code.
-We trace this to a single mechanism---merge conflicts are near-deterministic in whether the
-two patches edit overlapping lines, and the note helps in proportion to how much it reduces
-that overlap---and we show, via standalone patch tests, that a clean merge essentially never
-breaks correct code: the residual failures are feature-capability failures, not integration
-ones. Because the note can hurt, the useful question is not which pairs are risky but which
-pairs the note would \emph{change}. We propose CollisionGuard, which probes each agent's
-intended plan with and without the note and allocates a limited note budget by predicted
-change; on frozen DeepSeek outcomes a graded variant beats random allocation by
-$+5.9\pp$ (95\% CI $[+0.7,+11.1]$) at a 25\% budget while never selecting a harmed pair.
+Parallel coding agents can edit different features yet produce patches that conflict or fail when combined. We test whether one shared, pre-coding note of at most 150 words improves the chance that both patches apply, merge cleanly, and pass both hidden feature suites. The study covers 46 CooperBench feature pairs from 10 repositories and seven worker models. The paired effect on strict joint success ranges from \(+25.0\pp\) for DeepSeek-V4.1-Flash (95\% CI \([16.1,36.2]\)) to \(-13.0\pp\) for Kimi-K2.7-Code (95\% CI \([-25.3,-1.8]\)). Among five models with patch-overlap measurements, 626 of 883 trials with overlapping hunks produced a raw merge conflict, compared with none of 456 trials without measured overlap. Standalone patch tests further distinguish merge conflicts from failures to implement a feature. CollisionGuard uses paired implementation plans to allocate notes under a budget. In repository-held-out replay of recorded outcomes at a 25\% budget, plan probing beat expected random allocation by 4.9 points for DeepSeek (95\% CI: 1.1 to 8.3) and by 0.8 points for GLM (95\% CI: \(-3.5\) to 2.9). These results show why universal note assignment is risky and give preliminary evidence for model-specific selective coordination.
 \end{abstract}
 \keywords{coding agents, coordination, software engineering, selective intervention}
+
+\begin{teaserfigure}
+\centering
+\includegraphics[width=0.83\textwidth]{cg_protocol.pdf}
+\caption{Two agents implement separate features from the same commit. A planner may provide one shared note before coding. The right panel illustrates overlap and clean merging. Both hidden suites also have to pass for strict joint success.}
+\Description{A developer assigns separate features to two coding agents. They share a base commit and may share a note. The example contrasts two changes in the same parser with edits in separate files.}
+\label{fig:protocol}
+\end{teaserfigure}
 \maketitle
 
 \section{Introduction}
-Running several coding agents in parallel on one codebase is an attractive way to divide
-software work, but their outputs must coexist in a single program. We study the hardest form
-of this setting: two agents each implement a \emph{different} feature from the same base
-commit, in isolated containers, with \textbf{no communication}. Their patches must then apply,
-merge, and leave both features passing their tests. Today they often do not---agents edit the
-same code and conflict, or merge cleanly but break each other's behavior.
+Parallel coding can reduce the time needed to implement independent features, provided that the outputs can coexist. When agents work in isolation, they can change the same code region or make incompatible assumptions about a shared interface. A clean Git merge is only an intermediate result. The merged program must still implement both requested behaviors.
 
-We ask whether one shared \emph{coordination note} of at most 150 words, written by a fixed
-planner model \emph{before} coding and given to both agents, improves the chance that both
-features survive integration; and whether, under a budget, we can predict which task pairs the
-note will help. Our contributions are: (i) a controlled, paired, repository-clustered
-evaluation of the note across five worker models on CooperBench; (ii) a mechanism analysis
-showing that the note's benefit is mediated by \emph{edit-overlap reduction}, which explains
-why one intervention helps some models and hurts others; (iii) a standalone-patch
-decomposition separating coordination loss from capability loss; and (iv) CollisionGuard, a
-training-free selector that allocates notes by probing each agent's intended plan with and
-without the note, with a first positive result on frozen outcomes.
+We compare independent execution with a lightweight intervention. A fixed planner reads both feature descriptions, writes one short note, and sends the same note to both workers before either starts. After that, each worker acts independently and a fixed evaluator combines the patches without repair. The design asks two questions. How does including the note change strict joint success for different workers? Can a budgeted policy identify the pairs for which a note is likely to help?
+
+We make three contributions. First, we measure the effect of including a shared note in a paired experiment with seven workers. Second, we use edit overlap, merge status, and standalone feature tests to locate integration and implementation failures. Third, we evaluate whether implementation plans can guide selective note allocation in retrospective replay and compare this policy with risk-based and compute-matched baselines.
 
 \section{Related Work}
-CooperBench supplies paired feature requests with hidden tests for evaluating coding-agent
-cooperation~\cite{cooperbench}, complementing repository-level issue resolution exemplified by
-SWE-bench~\cite{swebench} and the agent--computer interface of SWE-agent~\cite{sweagent}; we
-run its \texttt{mini\_swe\_agent\_v2} harness~\cite{minisweagent}. Multi-agent development
-systems such as MetaGPT~\cite{metagpt} and ChatDev~\cite{chatdev} rely on specialized roles
-and multi-turn communication; our protocol instead isolates the single pre-coding note and
-forbids messaging, so the note's effect is measured cleanly. Selecting \emph{where} to
-intervene connects to heterogeneous-treatment-effect estimation~\cite{kunzel2019} and uplift
-ranking~\cite{verbeken2025}: we rank pairs by predicted benefit of the note rather than by
-baseline failure risk. Inference is paired and clustered by repository using the
-bootstrap~\cite{efron1993,cameron2008}.
+\paragraph{Repository-level software evaluation.}
+SWE-bench measures the resolution of repository issues using executable tests~\cite{swebench}. CooperBench instead supplies paired feature requests that agents implement in a common repository~\cite{cooperbench}. We reuse its tasks and tests and study a specific pre-coding intervention under a strict raw-merge endpoint. SWE-agent highlights the influence of the agent--computer interface on repository work~\cite{sweagent}. We use the mini-SWE-agent harness~\cite{minisweagent} and report harness incompatibility separately.
 
-\section{Problem Setup and Experimental Design}
-\subsection{Tasks, conditions, and execution}
-We use CooperBench 0.0.29's 50-pair ``flash'' subset. Each pair is one repository revision,
-two feature requests, and a hidden test suite per feature; a worker receives only its own
-request. Four Typst pairs are dropped because reference builds exceed container memory,
-leaving \textbf{46 eligible pairs across 10 repositories} (Table~\ref{tab:data}). For each
-worker model the design is $46\times2\times3=276$ joint trials: two conditions
-(\textsc{no note}, \textsc{note}) and three repetitions. In the note condition both agents
-also receive the same $\le$150-word note, generated from the two feature descriptions by a
-fixed GLM-5.3-Flash planner, with no source code, hidden tests, or outcomes. Agents run in
-isolated Docker/Apptainer containers with a 100-step limit; model inference is served through
-ASU Research Computing's gateway~\cite{asuair,litellm,docker}.
+\paragraph{Collaboration and selective interventions.}
+Multi-agent software systems such as ChatDev organize work with specialized roles and repeated messages~\cite{chatdev}. ParallACT varies execution order, visibility, and communication for independently motivated tasks~\cite{parallact}. Our test holds communication during coding fixed by design and varies whether a single message is available before implementation. Heterogeneous treatment effect estimation and uplift evaluation distinguish the risk of failure from responsiveness to an intervention~\cite{kunzel,verbeken}. This distinction motivates a selector that examines how the note changes the agents' plans.
 
-\begin{table}[t]\centering\small
-\caption{Eligible pairs by repository (46 total, 10 repositories; Python except go-chi).}
-\label{tab:data}
-\begin{tabular}{@{}lr@{\hspace{2em}}lr@{}}\toprule
-pallets/jinja & 12 & tiktoken & 3\\
-pallets/click & 11 & datasets & 2\\
-Pillow & 6 & llama-index & 2\\
-outlines & 4 & dirty-equals, dspy, go-chi & 2 each\\\bottomrule
+\section{Data}
+We use the 50-pair \emph{flash} subset from CooperBench 0.0.29 in its cooperative setting. Each pair contains two feature descriptions, a shared repository revision, and one hidden test suite per feature. Four Typst pairs were excluded uniformly after their reference builds exceeded container memory. The remaining 46 pairs span 10 repositories. The two largest are Jinja (12 pairs) and Click (11), followed by Pillow (6), Outlines (4), tiktoken (3), and five repositories with two pairs each. The subset primarily consists of Python projects, with a small Go component.
+
+Each of the seven worker configurations has 276 scheduled eligible joint trials (46 pairs, two conditions, three repetitions). GLM, MiMo, Devstral, and Kimi each have 276 evaluable trials. DeepSeek has 257, with 19 recorded infrastructure failures after retries. Qwen has 254 evaluable trials because a 10-hour queue cap stopped the run before the remaining 22. MiniMax also has 254 evaluable trials. The run team reports that the remaining 22 exhausted their attempts without an evaluator result (10 without a note and 12 with one).\footnote{\url{https://claude.ai/artifact/XnpnseGEwLmiAULsVQS4QZ}} The gpt-oss harness check is outside the primary comparison.
+
+\section{Methods}
+\subsection{Shared note and worker execution}
+Figure~\ref{fig:protocol} summarizes a trial. In the no-note condition, each worker receives its own feature description. In the shared-note condition, both also receive a note of at most 150 words generated by GLM-5.3-Flash from the two feature descriptions. A note can propose edit boundaries or interface agreements. The planner has no access to source code, hidden tests, reference patches, or trial outcomes. The note is cached by pair. It provides guidance without enforcing edit restrictions.
+
+Agents use isolated workspaces, the same starting commit, and the same worker model within a trial. They cannot send messages during implementation. A model-independent evaluator applies the patches, attempts a plain Git merge, and executes both hidden suites if the merge is clean. The coding harness has a 100-step limit. GLM, DeepSeek, Kimi, and MiniMax used a 3,600-second limit per attempt. Worker configurations can differ in timeout and container runtime. We treat comparisons across workers as comparisons of the evaluated configurations.
+
+\subsection{Evaluator validation and missing outcomes}
+Model-free controls check untouched code, individual reference patches, benchmark-provided combined references, and corner cases in patch handling. Untouched code failed all 48 tested hidden suites, and the individual and combined references each passed all 48 applicable suite checks. Empty, identical, and malformed patch controls each returned the expected status on 20 of 20 runs. The large-patch control passed initially on 19 of 20 runs. A Go test emitted no results on the remaining run and passed two immediate reruns. Some individual reference patches conflict under a raw merge even when the benchmark's combined reference passes.
+
+Infrastructure failures may be retried up to three attempts. Exhausted attempts without a terminal evaluation are excluded from the observed coding outcomes. An observed step-limit failure or unusable patch remains in the coding denominator. We report available-case estimates and do not assume that missing outcomes are random.
+
+\subsection{Outcomes and inference}
+A trial is a \emph{strict joint success} if both patches apply, the raw merge is clean, and both hidden feature suites pass on the merged tree. Valid trials are partitioned into empty or unapplied patches, merge conflicts, clean merges with test failures, and strict successes. Standalone retests apply each patch individually to the base and run its own suite. A clean merge that fails despite both individual suites passing is direct evidence of integration loss on those tests.
+
+For model \(m\), task pair \(i\), and arm \(a\), let \(\bar{Y}_{mia}\) denote mean strict success across valid repetitions. The paired estimate averages the within-pair difference:
+\begin{equation}
+\widehat{\Delta}_m =
+  \frac{1}{|I_m|}\sum_{i\in I_m}
+    \left(\bar{Y}_{mi,\mathrm{note}}-\bar{Y}_{mi,\mathrm{no}}\right),
+\end{equation}
+where \(I_m\) contains the pairs with at least one valid observation in both conditions. We distinguish pooled trial rates from these pair-weighted changes. The reported model-effect intervals are percentile intervals from 10,000 bootstrap draws of whole repositories~\cite{cameron}. These are per-model intervals without multiplicity adjustment. Observed edit overlap and conditional test rates occur after intervention and are used as descriptive diagnostics.
+
+\subsection{CollisionGuard note allocation}
+Counterfactual Plan Probing (CPP) asks each worker for intended implementations with and without the note. For the two-sample protocol, two workers, two conditions, and two plans per condition require eight plan generations per pair, followed by batched assessment. A grader compares plan pairs on preservation of task requirements and compatibility of intended changes. CPP ranks pairs using the difference between with-note and no-note assessments. The probes and assessment are separate from the executed coding trials.
+
+For a binary assignment policy \(\pi_b\) with note budget \(b\), replay estimates its value on recorded outcomes as
+\begin{equation}
+\widehat{V}(\pi_b) =
+  \frac{1}{|I|}\sum_{i\in I}\left[
+    \pi_b(i)\bar{Y}_{i,\mathrm{note}}
+    +(1-\pi_b(i))\bar{Y}_{i,\mathrm{no}}\right].
+\end{equation}
+We compare value to the expected value under random assignment at the same budget. We report a global replay and a repository-held-out replay in which learned comparators use repository-disjoint training and evaluation folds. The latter still uses previously recorded coding outcomes and shares the same set of benchmark repositories across models. Comparators include text similarity, probe-based risk, text-based risk, a call-matched forecast, and a T-learner. An oracle that selects on observed effects indicates available headroom. The primary chart uses the 25\% operating point, which assigns 11 notes per model.
+
+\section{Results}
+\subsection{Strict joint success by worker}
+Table~\ref{tab:workers} shows the pooled rates and paired changes. DeepSeek has the largest gain, with strict success rising from 24 of 131 valid trials to 59 of 126. Its paired estimate is \(+25.0\pp\), whereas the difference of pooled rates is \(+28.5\pp\). Even classifying every unobserved DeepSeek trial adversely to the note yields pooled scheduled-panel ranges of 17.4--22.5\% without the note and 42.8--51.4\% with it. GLM gains \(8.7\pp\). Kimi starts with the highest pooled success and drops by \(13.0\pp\) under the paired estimate. Intervals for MiMo, Qwen, Devstral, and MiniMax include zero. MiniMax has a paired estimate of \(-0.4\pp\) across 44 matched pairs.
+
+\begin{table*}[t]
+\centering
+\caption{Strict joint success by worker. Trial rates use evaluable runs. Paired effects average within-pair differences. Intervals are repository-clustered and unadjusted.}
+\label{tab:workers}
+\begin{tabular}{lrrrrr}
+\toprule
+Worker & No note & Shared note & Matched pairs & Paired change (pp) & 95\% CI (pp)\\
+\midrule
+DeepSeek-V4.1-Flash & 18.3\% (24/131) & 46.8\% (59/126) & 44 & \(+25.0\) & \([+16.1,+36.2]\)\\
+GLM-5.3-Flash      & 17.4\% (24/138) & 26.1\% (36/138) & 46 & \(+8.7\) & \([+2.7,+13.3]\)\\
+MiMo-V2.6-Flash    & 18.8\% (26/138) & 27.5\% (38/138) & 46 & \(+8.7\) & \([-3.4,+16.0]\)\\
+Qwen3.6-35B-A3B    & 14.8\% (19/128) & 15.9\% (20/126) & 46 & \(+2.2\) & \([-6.8,+9.4]\)\\
+Devstral 2 123B    & 7.2\% (10/138)  & 9.4\% (13/138)  & 46 & \(+2.2\) & \([-3.9,+8.1]\)\\
+MiniMax-M3         & 11.7\% (15/128) & 11.1\% (14/126) & 44 & \(-0.4\) & \([-7.7,+9.2]\)\\
+Kimi-K2.7-Code     & 41.3\% (57/138) & 28.3\% (39/138) & 46 & \(-13.0\) & \([-25.3,-1.8]\)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.87\textwidth]{failure_composition.pdf}
+\caption{Outcome composition among evaluable trials. For each worker the upper bar is independent execution and the lower bar adds the shared note.}
+\Description{Stacked bars show success, clean merges with failing tests, conflicts, and unusable patches for seven workers. Conflicts become less frequent in the note condition.}
+\label{fig:failures}
+\end{figure*}
+
+\subsection{Edit overlap and failure attribution}
+Raw conflicts fall for all seven workers (Figure~\ref{fig:failures}). For DeepSeek, conflicts fall from 98 of 131 to 23 of 126, and 42 of its 101 clean note-arm merges still fail at least one suite. For MiniMax, the note raises clean merges from 20 to 34, with failing clean merges rising from 5 to 20. The run team reports that all 108 MiniMax patch failures involved at least one agent reaching the 100-step limit without submission. Devstral has 53 empty or unapplied patches in each arm despite having no per-attempt wall-clock limit.
+
+Across both arms of the five workers with edit-overlap measurements, 626 of 883 trials with overlapping hunks conflict. None of the 456 trials without detected overlap conflicts. The categories include trials where a patch may be empty, so a lack of measured overlap cannot be read as evidence of successful implementation. Standalone retests cover four workers. Among 206 clean merges with test failures in those workers, 205 include a patch that fails its own suite on the base. The one observed case in which both patches pass alone but fail after merging is from MiMo. These checks describe the observed test suites and covered workers. They do not establish that all clean merges preserve correctness.
+
+\subsection{Budgeted note allocation}
+Table~\ref{tab:replay} reports both CPP estimates. Figure~\ref{fig:replay} compares the held-out policies. At the held-out operating point DeepSeek improves by \(4.9\pp\) over random and GLM by \(0.8\pp\). Probe-based risk matches the DeepSeek point estimate, with an interval spanning zero. GLM's CPP interval spans zero, and CPP selects one pair with an empirically worse note-arm outcome. In a separate global binary-probe replay, MiMo gains \(3.7\pp\) over random (95\% CI \([-0.2,6.4]\)).
+
+\begin{table}[H]
+\centering
+\caption{CPP replay at the 25\% note budget. Entries are gain over expected random allocation in pp, with reported 95\% intervals.}
+\label{tab:replay}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+Worker & Global replay & Held-out replay\\
+\midrule
+DeepSeek & \(5.9\,[0.8,10.8]\) & \(4.9\,[1.1,8.3]\)\\
+GLM & \(1.6\,[-3.6,6.0]\) & \(0.8\,[-3.5,2.9]\)\\
+\bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Evaluator validation and missingness}
-A trial is scored by the same evaluator with no model in the loop; we validated it first on 20
-task images: untouched base code fails its hidden tests (48/48 feature suites), each reference
-patch passes its own suite (48/48), and empty, identical, or malformed patches are handled
-correctly (60/60). Infrastructure failures (timeouts, evaluator crashes) are retried up to
-three times and, if still failing, recorded as \emph{missing}---never as a coding failure.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{selector.pdf}
+\caption{Repository-held-out replay with 11 notes per worker. Points are changes in strict joint success relative to expected random allocation. Lines show the reported 95\% intervals. The oracle uses observed outcomes and is a reference for headroom.}
+\Description{A two-panel interval plot compares policies for DeepSeek and GLM. DeepSeek's interval for counterfactual plan probing lies above zero. The corresponding GLM interval crosses zero.}
+\label{fig:replay}
+\end{figure*}
 
-\subsection{Outcomes and paired analysis}
-Our primary metric is \textbf{strict joint success}: both patches apply, a plain \texttt{git}
-merge is clean, \emph{and} both hidden suites pass on the merged tree. Per pair $i$ and model
-$m$ we average success over valid repetitions in each arm and report the paired effect
-$\hat{\Delta}_m=\frac{1}{|I_m|}\sum_{i}(\bar Y^{\text{note}}_{mi}-\bar Y^{\text{no}}_{mi})$,
-with 95\% intervals from a bootstrap that resamples \emph{whole repositories}, keeping their
-pairs and repetitions together~\cite{cameron2008}. We also test each patch \emph{alone} on the
-base repo, which lets us separate a coordination failure from a model that simply could not
-implement its feature.
-
-\section{Results}
-\subsection{One note, opposite effects across models}
-Figure~\ref{fig:effects} and Table~\ref{tab:effect} give the headline. The note's paired
-effect ranges from $+25.0\pp$ for DeepSeek-V4.1-Flash and $+8.7\pp$ for GLM-5.3-Flash (both
-intervals above zero) down to a \emph{significant} $-13.0\pp$ for Kimi-K2.7-Code, the strongest
-baseline coder. mimo, qwen3, and devstral2-123b are positive but not significant; MiniMax (partial) is flat.
-gpt-oss-120b scored 0 in both arms under this harness---it replays its own reasoning and edits
-with an unsupported \texttt{apply\_patch} format, never producing a usable patch---so it
-measures harness incompatibility, not coordination, and is excluded from the note-effect
-analysis. One intervention produces opposite signs; that variation is the central finding.
-
-\begin{figure}[t]\centering
-\includegraphics[width=\columnwidth]{figs/model_effects.png}
-\caption{Change in strict joint success (no note $\rightarrow$ shared note) per worker model.
-Whisker: 95\% repository-clustered bootstrap CI; $\star$: interval excludes zero.}
-\label{fig:effects}
-\end{figure}
-
-\begin{table}[t]\centering\small
-\caption{Strict joint success (\%), paired effect $\Delta$ (pp) with 95\% CI, and pairs solved
-in $\ge$1 repetition. MiniMax partial; gpt-oss excluded (harness).}
-\label{tab:effect}
-\begin{tabularx}{\columnwidth}{@{}Yrrr@{}}\toprule
-Model & no$\rightarrow$note & $\Delta$ [95\% CI] & solved\\\midrule
-DeepSeek-V4.1-Flash & 18.3$\rightarrow$46.8 & $+25.0$ $[16.1,36.2]$ & 11$\rightarrow$24\\
-GLM-5.3-Flash & 17.4$\rightarrow$26.1 & $+8.7$ $[2.7,13.3]$ & 10$\rightarrow$16\\
-mimo-v2-6-flash & 18.8$\rightarrow$27.5 & $+8.7$ $[-3.4,16.0]$ & 11$\rightarrow$19\\
-qwen3-6-35B-A3B & 14.8$\rightarrow$15.9 & $+2.2$ $[-6.8,9.4]$ & 9$\rightarrow$10\\
-devstral2-123b & 7.2$\rightarrow$9.4 & $+2.2$ $[-3.9,8.1]$ & 9$\rightarrow$11\\
-Kimi-K2.7-Code & 41.3$\rightarrow$28.3 & $-13.0$ $[-25.3,-1.8]$ & 22$\rightarrow$20\\
-MiniMax-M3 & 9.1$\rightarrow$9.1 & $0.0$ & ---\\\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Failure stages: fewer conflicts $\ne$ working code}
-Table~\ref{tab:diag} splits valid trials into failure stages. For DeepSeek the note cuts raw
-merge conflicts from 74.8\% to 18.3\%, but clean merges that still fail a suite rise from 9 to
-42 trials, and success \emph{given} a clean merge falls from 72.7\% to 58.4\%. GLM shows the
-same pattern. The note mostly removes a structural problem (editing the same lines) while
-leaving functional incompatibility.
-
-\begin{table}[t]\centering\small
-\caption{Failure-stage diagnostics (\%), no note $\rightarrow$ note. PF: patch failed/empty;
-MC: raw conflict; TF: clean merge, tests fail; $S{\mid}C$: success given clean merge.}
-\label{tab:diag}
-\begin{tabularx}{\columnwidth}{@{}Yrrrr@{}}\toprule
-Model & PF & MC & TF & $S{\mid}C$\\\midrule
-GLM-5.3-Flash & 2.9$\rightarrow$0.0 & 66.7$\rightarrow$45.7 & 13.0$\rightarrow$28.3 & 57.1$\rightarrow$48.0\\
-DeepSeek-V4.1-Flash & 0.0$\rightarrow$1.6 & 74.8$\rightarrow$18.3 & 6.9$\rightarrow$33.3 & 72.7$\rightarrow$58.4\\
-mimo-v2-6-flash & 13.0$\rightarrow$32.6 & 60.9$\rightarrow$5.8 & 7.2$\rightarrow$34.1 & ---\\
-Kimi-K2.7-Code & 5.1$\rightarrow$2.9 & 34.8$\rightarrow$28.3 & 18.8$\rightarrow$40.6 & 68.7$\rightarrow$41.1\\\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Mechanism: the note works by reducing edit overlap}
-Pooling GLM and DeepSeek (533 trials), raw conflicts are near-deterministic in whether the two
-patches touch overlapping hunks: \textbf{0\%} of 124 trials with no overlapping hunk conflict,
-versus $\sim$70\% of those that do (Fig.~\ref{fig:teaser}, lower strip). The note helps exactly
-as much as it pulls edits apart: it reduces the overlapping-hunk rate by 16\pp\ for GLM
-($+8.7$ success), 34\pp\ for DeepSeek ($+25.0$), and 43\pp\ for mimo---while Kimi's overlap is
-already low and barely moves, so it gains nothing and instead pays a \emph{coordination tax}
-by under-implementing to stay inside its assigned region. File-level partition adherence
-exceeds 88\% for both GLM and DeepSeek, so the discriminating variable is hunk-level overlap,
-not whether agents obey file ownership.
-
-\begin{figure}[t]\centering
-\includegraphics[width=\columnwidth]{figs/collisionguard_teaser.png}
-\caption{Setup and mechanism. The note is the only difference between arms; conflicts track
-whether the two patches edit overlapping lines.}
-\label{fig:teaser}
-\end{figure}
-
-\subsection{Standalone decomposition: no integration loss}
-Running each patch alone on the base repo (Table~\ref{tab:alone}) shows that every
-clean-merge-but-failing trial had at least one feature already wrong in isolation: across GLM,
-DeepSeek, qwen3 and mimo we observe essentially \emph{zero} integration losses (a clean merge
-breaking two individually-correct patches). Conditional on both features being correct alone,
-the note raises joint success from 32.9\% to 52.9\% (GLM) and from 28.6\% to 80.0\%
-(DeepSeek). The note's entire benefit is conflict avoidance among already-correct pairs; the
-tax is that it also lowers the rate at which both features are correct at all.
-
-\begin{table}[t]\centering\small
-\caption{Standalone decomposition, no note $\rightarrow$ note. Both-alone: both patches pass
-their own suite in isolation. $S{\mid}\text{both-alone}$: joint success given that.}
-\label{tab:alone}
-\begin{tabularx}{\columnwidth}{@{}Yrr@{}}\toprule
-Model & both-alone (\%) & $S{\mid}\text{both-alone}$ (\%)\\\midrule
-GLM-5.3-Flash & 52.9$\rightarrow$49.3 & 32.9$\rightarrow$52.9\\
-DeepSeek-V4.1-Flash & 64.1$\rightarrow$55.6 & 28.6$\rightarrow$80.0\\
-mimo-v2-6-flash & --- & ---\\
-qwen3-6-35B-A3B & 49.2$\rightarrow$31.0 & 30.2$\rightarrow$48.7\\\bottomrule
-\end{tabularx}
-\end{table}
-
-\section{CollisionGuard: Allocating Notes by Predicted Change}
-Because the note can help or hurt, a selector should estimate \emph{responsiveness} to
-coordination, not baseline risk. CollisionGuard probes each agent before any code is written.
-For a pair it samples short implementation sketches from each agent with and without the note
-and scores them two ways: \textbf{CPP} (Counterfactual Plan Probing) asks a blinded assessor
-whether each feature's requirements are preserved and whether the two sketches can coexist,
-and \textbf{STRUCT} asks each agent which files and symbols it intends to touch and measures
-predicted edit-overlap reduction. Each selector's score is the with-note minus without-note
-value; pairs are ranked by it and the top fraction of a note budget receives notes.
-
-We evaluate on the frozen coding outcomes, comparing against random allocation, feature-text
-similarity, a no-note-risk score, a direct LLM benefit forecast, and a call-matched forecast
-ensemble, with an observed-effect oracle as ceiling (Table~\ref{tab:sel}). The obvious
-baselines fail: the direct forecast is \emph{significantly worse} than random on GLM, and risk
-ranking only helps where the note never hurts. CPP and STRUCT are the only policies positive
-on every model tested and they never select a harmed pair; their picks carry 2--3$\times$ the
-average note benefit. With binary verdicts the effect is suggestive but not significant because
-most pairs tie at zero. A graded variant (continuous verdicts, three sketches) breaks the ties:
-on DeepSeek it beats random by $\mathbf{+5.9\pp}$ (95\% CI $[+0.7,+11.1]$) at a 25\% budget and
-$+5.3\pp$ $[+0.8,+10.2]$ at 10\%, with zero harmed pairs---within $1.5\pp$ of the oracle at the
-tight budget.
-
-\begin{table}[t]\centering\small
-\caption{Selector policy value minus random at a 25\% note budget (pp), frozen outcomes.
-$\star$: 95\% CI excludes zero. CPP$_g$: graded variant.}
-\label{tab:sel}
-\begin{tabularx}{\columnwidth}{@{}Yrr@{}}\toprule
-Policy & GLM & DeepSeek\\\midrule
-similarity & $-0.5$ & $-2.5$\\
-no-note risk & $-1.3$ & $+4.4$\\
-direct forecast & $-3.4^\star$ & $-0.2$\\
-CPP (binary) & $+2.4$ & $+4.4$\\
-STRUCT & $+3.8$ & $+3.6$\\
-CPP$_g$ (graded) & --- & $+5.9^\star$\\
-\textit{oracle (ceiling)} & $+10.7$ & $+15.0$\\\bottomrule
-\end{tabularx}
-\end{table}
+\subsection{Selection of pairs that did worse with the note}
+In a separate global replay, we counted selections of worker--task pairs whose observed strict success rate was lower with the note. Of the nine such pairs across GLM, DeepSeek, and MiMo, DeepSeek had zero, GLM had four, and MiMo had five. With 11 notes per worker (the 25\% budget), file-overlap probing (STRUCT) selected one of the nine and binary CPP selected two, both on MiMo. Text similarity selected one, probe-based risk three, direct forecasting four, and call-matched forecasting five. At 50\%, STRUCT selected three, text similarity four, and CPP five. The ranking varies with the budget. These counts describe the recorded trials. Kimi had 12 pairs that did worse with the note and no selector replay.\footnote{\href{https://github.com/Nishit24113/CollisionGuard/commit/0a8bd920c3ee9c9f3c8be9d4865d174af7e6e01f}{Cross-model harm table and replay sources.}}
 
 \section{Discussion}
-The results separate structural integration from functional compatibility. A coordination note
-reliably buys the first---it pulls agents' edits apart and removes most conflicts---but not the
-second: features still break each other's tests, and the standalone tests show those are
-capability failures the note cannot fix. The sign of the net effect is then set by a trade-off
-between conflict reduction and a coordination tax, which is why a weak localizer like DeepSeek
-gains 25 points while a strong one like Kimi loses 13. This is precisely why predicting
-\emph{responsiveness} matters, and why CollisionGuard's probe-difference scores beat risk- and
-forecast-based selection.
+\paragraph{What the intervention changes.}
+A shared note can reduce conflict frequency without improving the probability that both features work. The Kimi comparison makes that distinction particularly clear. Overlap is a useful marker of structural conflict in the recorded patches, although the overlap analysis cannot isolate the mechanism by which the note changes overall success. A note also reveals information about the peer task, which may help even without explicit edit-boundary instructions. Separate information-matched and same-length generic-note controls are needed to distinguish these effects.
 
-\section{Limitations and Reproducibility}
-Five worker models are reported; MiniMax and one teammate cell remain partial, and Kimi's
-mechanism decomposition is pending. Effects are available-case on 46 pairs across only 10
-repositories, so intervals are wide and a single benchmark subset limits generalization.
-Wall-clock policies and host environments differ across cells, so missing rates are not
-directly comparable, and the note also conveys information about the peer's task, which an
-information-matched control (planned) will separate from the coordination directives. All
-configurations, manifests, per-attempt ledgers, cached notes, analysis scripts, and the
-selector probes are released so every number here can be regenerated.
+\paragraph{Limits of the selector evidence.}
+The held-out replay uses one small benchmark subset. Tied scores make budgeted ranking sensitive to tie-breaking, and several comparator intervals overlap. The study cannot distinguish CPP from probe-based risk on DeepSeek. A prospective evaluation on new repositories should include workers that can be harmed by notes and account for the cost of probing every pair.
 
-\section{Remaining Work and Task Ownership}
-Table~\ref{tab:todo} lists the work still outstanding for the final study and the team member
-responsible for each item. The six-model note effect, the edit-overlap mechanism, the
-standalone decomposition, and a first graded selector result are complete; the remaining items
-extend the selector across all models, add the information-matched controls a reviewer will
-expect, and finish the two partial panels.
-
-\begin{table}[t]\centering\small
-\caption{Outstanding tasks and owners for the final report.}
-\label{tab:todo}
-\begin{tabularx}{\columnwidth}{@{}Yll@{}}\toprule
-Task & Owner & Status\\\midrule
-Graded selector (CPP$_g$) on GLM and mimo; pooled cross-model estimate & Rhythm & pending\\
-devstral standalone + both-alone; devstral and qwen3 selector probes & Nishit & pending\\
-Kimi standalone, both-alone, and edit-overlap analysis & Jash & pending\\
-Cross-model harmed-pair / selector-safety table & Jash & pending\\
-Complete MiniMax-M3 to the full 276-trial panel & Krish & in progress\\
-Control conditions: peer-info note and generic same-length note (on GLM) & Krish & not started\\
-Information-matched ablation and improved/worsened trajectory audit & All & future\\\bottomrule
-\end{tabularx}
-\end{table}
+\paragraph{Reproducibility and scope.}
+Configurations, manifests, and outcome tables document the runs. Reproducing CPP from raw calls also requires probe artifacts. The small number of repositories and differences in hosts, timeouts, and model settings limit generalization. The MiniMax ledger and standalone retests are needed to distinguish model behavior from harness compatibility. Hidden suites do not measure maintainability. The gpt-oss harness check yielded no usable patches.
 
 \section{Conclusion}
-A short pre-coding note helps parallel coding agents integrate exactly to the extent that it
-reduces where they edit, and it can hurt models that already coordinate well. Clean merges do
-not break correct code, so the open problem is functional compatibility, not merging.
-CollisionGuard turns this into an allocation question and, in a first result, beats random
-note allocation on DeepSeek while never harming a pair. Completing the partial panels, the
-information-matched and generic-note controls, and the full budgeted selector comparison are
-the remaining steps.
+Short coordination notes reduced conflicts across seven worker configurations, with gains in strict joint success for some workers and a loss for Kimi. In repository-held-out replay, CollisionGuard improved on random allocation for DeepSeek. The GLM estimate remains uncertain.
 
+\FloatBarrier
 \bibliographystyle{ACM-Reference-Format}
-\bibliography{collisionguard}
+\bibliography{cg_final_refs}
 \end{document}
