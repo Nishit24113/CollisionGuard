@@ -1,9 +1,12 @@
 # CollisionGuard — flash-subset results (work-partitioning coordination note)
 
-Latest run **flash_v3**: Qwen2.5-Coder-32B on Gaudi (HPU), with an improved coordination
+> **Archived.** Early Gaudi pilot (flash_v3, Qwen2.5-Coder-32B, union-merge fallback). The
+> current results use ASU Air models and a strict raw merge; see the main [README](../../README.md).
+
+This run **flash_v3**: Qwen2.5-Coder-32B on Gaudi (HPU), with an improved coordination
 note that explicitly partitions the work between the two agents. Regenerate any table from
 the raw rows with `python -m cg.report runs/flash_v3_shard_*.jsonl`; the machine-readable
-summary (with the significance test) is in [results/flash_v3_summary.json](results/flash_v3_summary.json).
+summary (with the significance test) is in [results/flash_v3_summary.json](../../results/flash_v3_summary.json).
 
 ## Setup
 - **Benchmark:** CooperBench, `coop --no-messaging` — two agents, one feature each, no

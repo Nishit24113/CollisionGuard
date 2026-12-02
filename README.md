@@ -1,57 +1,153 @@
+<div align="center">
+
+<!-- LOGO: add docs/assets/logo.svg here once chosen -->
+
 # CollisionGuard
 
-CSE 572 (Fall 2026) group project. Code for running the CollisionGuard experiment on the [CooperBench](https://github.com/cooperbench/CooperBench) collaborative-coding benchmark.
+**Coordination notes for parallel coding agents**
 
-## Problem
-Two LLM coding agents can each complete their assigned task yet produce changes that **fail when combined** (e.g. both edit shared logic incompatibly). Predicting that a pair *will* conflict is not the same as knowing a short **coordination note** would *help*. CollisionGuard predicts, from the two task descriptions alone, **which task pairs benefit most from a coordination note before implementation**, and tests whether spending a fixed "note budget" on the highest-*benefit* pairs yields more successful integrations than spending it on the highest-*risk* pairs.
+Do short shared notes help two non-communicating coding agents produce code that merges
+cleanly and passes both features' tests?
 
-**Benefit (treatment effect):** `benefit(pair) = P(success | note) − P(success | no note)`, estimated with a per-condition (T-learner) model over text features of the two tasks.
+[![Paper](https://img.shields.io/badge/paper-PDF-16233b)](docs/paper/collisionguard.pdf)
+[![Project page](https://img.shields.io/badge/project-page-2a78d6)](site/index.html)
+[![Benchmark](https://img.shields.io/badge/benchmark-CooperBench-1a9e6f)](https://github.com/cooperbench/CooperBench)
+[![Python](https://img.shields.io/badge/python-3.12-5c6670)](requirements.txt)
+[![License: MIT](https://img.shields.io/badge/license-MIT-5c6670)](LICENSE)
 
-## Data
-[CooperBench](https://github.com/cooperbench/CooperBench) (Khatua et al., 2026; arXiv:2601.13295; MIT): 652 collaborative task pairs across 12 repositories / 4 languages, each with task descriptions, a base repository image, and hidden feature test suites. We use the `lite` (100-pair) and `flash` (50-pair) subsets. A "pair" = two features of one task; success = both agents' patches apply, merge cleanly under a raw (naive) `git merge`, **and** both hidden test suites pass on the merged tree (see `cg/parse_eval.py`; upstream `both_passed` is not used as the label).
+Rhythm Arya · Krish Patel · Nishit Patel · Jash Karangiya<br>
+CSE 572 Data Mining · Arizona State University · Fall 2026
 
-## Method
-- Two coding agents (one per feature, same model) run independently (CooperBench `coop` setting, **no inter-agent messaging**). Primary inference: ASU Air (e.g. `glm-5-3-flash`, `deepseek-v4-1-flash`); local reference: Qwen2.5-Coder-32B on Gaudi.
-- **no-note** vs **note** condition: in the note condition a single shared coordination note (≤150 words, generated from the two task descriptions) is prepended to each agent's task.
-- Each pair × condition × 3 reps. Outcome recorded per trial (success / merge status / per-feature tests / cost).
-- Features: frozen MiniLM embeddings of the two task descriptions + similarity/overlap features → regularized per-condition classifiers → benefit estimate → benefit-vs-risk selection under a 25% note budget.
+<img src="site/static/figs/collisionguard_teaser.png" alt="Two agents edit the same repository. Without a note their patches overlap and conflict; with a 150-word note they edit disjoint regions and merge cleanly." width="860">
+
+</div>
+
+## Overview
+
+Two coding agents each implement a different feature of the same repository, in separate
+containers, without talking to each other. Their patches must apply, merge with a raw
+`git merge`, and pass both hidden test suites on the merged tree.
+
+We test the smallest coordination fix for this setting: one shared **note** of at most 150
+words, written by a planner model before coding, that tells each agent which files and
+regions it owns. Both agents get the same note; nothing else changes.
+
+**Data:** 46 task pairs from 10 repositories in the CooperBench `flash` subset.
+**Design:** 46 pairs × {no note, note} × 3 repetitions = 276 trials per worker model, paired
+within pair. Confidence intervals come from a 10k-draw repository-clustered bootstrap.
+
+## Key results
+
+**1. The same note has opposite effects across models.** Strict joint success, no note → note:
+
+| Worker model | No note → note | Δ (pp) | 95% CI |
+|---|---|---|---|
+| DeepSeek-V4.1-Flash | 18.3% → 46.8% | **+25.0** | [+16.1, +36.2] |
+| GLM-5.3-Flash | 17.4% → 26.1% | **+8.7** | [+2.7, +13.3] |
+| mimo-v2-6-flash | 18.8% → 27.5% | +8.7 | [−3.4, +16.0] |
+| qwen3-6-35B-A3B | 14.8% → 15.9% | +2.2 | [−6.8, +9.4] |
+| devstral2-123b | 7.2% → 9.4% | +2.2 | [−3.9, +8.1] |
+| Kimi-K2.7-Code | 41.3% → 28.3% | **−13.0** | [−25.3, −1.8] |
+
+**2. Conflicts are decided by edit overlap.** When the two patches touch overlapping hunks,
+most merges conflict. When they do not, none conflict. The note helps exactly as much as it
+pulls edits apart, and it costs a *coordination tax*: some agents stay in bounds by doing less.
+
+**3. Clean merges do not break correct code.** Running each patch alone on the base repository
+shows every clean-merge test failure had at least one feature already wrong on its own.
+
+**4. Spend notes where they change behaviour.** CollisionGuard probes each agent's plan with
+and without the note before any code is written, and gives notes to the pairs whose plans
+change most. The graded probe (CPP<sub>g</sub>) beats random allocation on DeepSeek by
+**+5.9 pp** (95% CI [+0.7, +11.1]) at a 25% budget. A direct LLM forecast is significantly
+worse than random on GLM.
+
+Full tables: [`results/`](results/README.md). Paper: [`docs/paper/collisionguard.pdf`](docs/paper/collisionguard.pdf).
+
+## How it works
+
+```
+ task pair ──► planner writes note (≤150 words, cached per pair)
+                    │
+        ┌───────────┴───────────┐
+   agent A (feature 1)     agent B (feature 2)       mini-SWE-agent, separate containers,
+        └───────────┬───────────┘                    no messaging
+                    ▼
+     both patches apply? ─► raw git merge clean? ─► both hidden suites pass?  = strict success
+```
+
+The selector (CollisionGuard) adds a pre-coding probe per pair:
+
+- **CPP**: sample short implementation sketches with and without the note; a blinded assessor
+  scores requirement preservation and compatibility.
+- **STRUCT**: each agent lists the files and symbols it plans to touch; the score is the
+  predicted overlap reduction.
+
+Pairs are ranked by (with note − without note) and the top fraction of the budget gets notes.
 
 ## Repository layout
+
 ```
-cg/
-  schema.py        TrialResult / PairSpec dataclasses + JSONL I/O
-  pairs.py         enumerate CooperBench pairs (subsets / C(N,2))
-  conditions.py    no-note vs note prompts; coordination-note generation
-  notes.py         generate + cache one note per pair; note injection
-  agents.py        OpenAI-compatible client (used to generate the note)
-  parse_eval.py    CooperBench eval.json -> TrialResult
-  apptainer_backend.py   Apptainer eval backend for HPC (no Docker daemon)
-  cooper_run.py    wraps the CooperBench CLI + Apptainer backend + shim
-  run_experiment.py  orchestrator: per pair x condition x rep, resumable
-  aggregate.py     merge per-shard JSONLs -> dataset + summary stats
-config/            default.yaml, images.txt, qwen_toolchoice.yaml
-scripts/           Sol/SLURM job scripts + the docker->apptainer shim
-INTEGRATION.md     how this wires into CooperBench (setting, eval.json path, model route)
-RUN_ON_SOL.md      step-by-step run guide for an HPC cluster (SLURM + Apptainer)
+cg/                 experiment harness: pairs, notes, agents, Apptainer/Docker eval,
+                    aggregation, standalone tests, STRUCT probe (cg/probe_struct.py)
+config/             frozen cell configs (the config hash names the experiment)
+scripts/            Slurm jobs and analysis: cell_tables, adherence, bothalone, selector_eval
+results/            per-model tables, mechanism analyses, selector replays (see results/README.md)
+artifacts/          STRUCT probe scores per model
+docs/               runbooks, run log, paper, team method pack (see docs/README.md)
+site/               static project page
+tests/              model-free unit tests
 ```
 
-## Running
-Designed for ASU Sol: Slurm + Apptainer task containers, with inference on **ASU Air**
-(no GPU needed). An optional Gaudi profile serves Qwen2.5-Coder-32B locally. Full steps
-are in **[docs/SOL_RUNBOOK.md](docs/SOL_RUNBOOK.md)**. The plan and its implementation
-status are in [docs/PLAN_baselines_first.md](docs/PLAN_baselines_first.md). In short:
+The CPP selector lives on branch `research/cpp-v1`.
+
+## Getting started
+
+Tests and all analysis scripts run without a model or API key:
+
 ```bash
-bash scripts/sol_setup.sh                                         # env, pinned cooperbench + patch V2, dataset, tests
-sbatch scripts/build_sif_job.sbatch config/images_pilot.txt      # task images
-MODE=controls sbatch scripts/run_eval_cpu.sbatch                  # evaluator gate (no model) - must PASS
-export OPENAI_API_KEY=...                                         # Air key, shell only
-CG_CONFIG=config/air_glm_mswe.yaml CG_LIMIT=2 sbatch scripts/run_sol_api.sbatch
-python -m cg.report experiments/air-glm-mswe__*/
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q tests
 ```
-Model-free tests: `python -m pytest -q tests`.
 
-## Evaluation
-Primary: held-out integration success at a fixed note budget (10/25/50%), benefit-based vs highest-risk vs random vs coordinate-all vs an observed-effect oracle. Also: Qini coefficient, Brier/ECE of the risk estimates, individual-task-completion guardrail, and token/time cost. Confidence intervals by bootstrap over repository families.
+Re-tabulate a finished experiment cell:
+
+```bash
+python -m cg.aggregate experiments/<cell>
+python scripts/cell_tables.py experiments/<cell> > results/<model>_flash_final_tables.md
+python scripts/adherence.py   experiments/<cell>      # edit overlap -> conflict
+python scripts/bothalone.py   experiments/<cell>      # needs cg.standalone output first
+```
+
+Running new trials needs ASU Sol (Slurm + Apptainer) and an ASU AI gateway key. Follow
+[`docs/SOL_RUNBOOK.md`](docs/SOL_RUNBOOK.md); the per-model pipeline is
+[`docs/team/METHOD_PACK.md`](docs/team/METHOD_PACK.md). Keys stay in the shell, never in files.
+
+`requirements-analysis.txt` (learned baselines) and `requirements-cuda.txt` (optional local
+vLLM serving) are not needed for the main pipeline.
+
+## Reproducibility
+
+- Every decision and incident is logged with a date in [`docs/RUN_FLASH50.md`](docs/RUN_FLASH50.md).
+- Infrastructure failures (time-outs, evaluator crashes) are recorded as missing, never as
+  coding failures.
+- Notes are generated once per pair and cached in `results/flash50_notes/`.
+- CooperBench is pinned exactly (`config/pins.yaml`, checked by `python -m cg.provenance --check`).
+
+## Citation
+
+```bibtex
+@misc{collisionguard2026,
+  title  = {CollisionGuard: Evaluating Short Coordination Notes for Parallel Coding Agents},
+  author = {Arya, Rhythm and Patel, Krish and Patel, Nishit and Karangiya, Jash},
+  year   = {2026},
+  note   = {CSE 572, Arizona State University}
+}
+```
+
+Please also cite CooperBench (Khatua et al., 2026, arXiv:2601.13295).
 
 ## License
-MIT (see `LICENSE`). Built on CooperBench (MIT) — please cite the CooperBench paper if you use this.
+
+MIT, see [LICENSE](LICENSE). Built on [CooperBench](https://github.com/cooperbench/CooperBench) (MIT).
