@@ -49,7 +49,7 @@ from .provenance import check_cooperbench, config_identity, environment_record
 from .schema import TRIAL_STATUS_INFRA, TRIAL_STATUS_OK, TrialResult, append_jsonl, read_jsonl
 
 SUPPORTED_HARNESSES = ("mini_swe_agent_v2",)
-PLANNED_HARNESSES = ("opencode",)            # see docs/OPENCODE_ADAPTER.md
+PLANNED_HARNESSES = ("opencode",)
 
 
 # ---- config ------------------------------------------------------------------
@@ -161,7 +161,7 @@ def run_cmd(ref: PairRef, cfg: dict, run_name: str, log_root: Path, view_root: P
     harness = cfg["model"].get("harness", "mini_swe_agent_v2")
     if harness in PLANNED_HARNESSES:
         raise SystemExit(f"!! harness {harness!r} is planned but NOT implemented yet "
-                         "(see docs/OPENCODE_ADAPTER.md). Use mini_swe_agent_v2.")
+                         "Use mini_swe_agent_v2.")
     if harness not in SUPPORTED_HARNESSES:
         raise SystemExit(f"!! unknown harness {harness!r}")
     return [sys.executable, "-m", "cg.cooper_run", "run", "-n", run_name,
