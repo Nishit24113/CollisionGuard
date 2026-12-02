@@ -26,6 +26,7 @@ Arizona State University · CSE 572 Data Mining · Fall 2026
 
 <p align="center">
   <a href="#abstract">Abstract</a> ·
+  <a href="#data">Data</a> ·
   <a href="#key-results">Results</a> ·
   <a href="#how-it-works">Method</a> ·
   <a href="#getting-started">Getting started</a> ·
@@ -46,6 +47,24 @@ regions it owns. Both agents get the same note; nothing else changes.
 **Data:** 46 task pairs from 10 repositories in the CooperBench `flash` subset.
 **Design:** 46 pairs × {no note, note} × 3 repetitions = 276 scheduled eligible trials per worker model, paired
 within pair. Confidence intervals come from a 10k-draw repository-clustered bootstrap.
+
+## Data
+
+We use the `flash` subset of [CooperBench](https://github.com/cooperbench/CooperBench) (version
+0.0.29, cooperative setting). Of its 50 task pairs we evaluate 46, spread across 10 repositories.
+The four Typst pairs were excluded for every model because their reference builds ran out of
+container memory.
+
+Each task pair contains:
+
+- a shared starting commit of one repository,
+- two feature requests, one for each agent,
+- a hidden test suite for each feature.
+
+The largest repositories are Jinja (12 pairs) and Click (11), followed by Pillow (6), Outlines (4),
+tiktoken (3), and five repositories with two pairs each. The projects are mostly Python, with a small
+Go component. The evaluated pairs and their task-file fingerprints are listed in
+[`results/flash50_manifest.json`](results/flash50_manifest.json).
 
 ## Key results
 
