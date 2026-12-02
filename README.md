@@ -65,6 +65,7 @@ within pair. Confidence intervals come from a 10k-draw repository-clustered boot
 | mimo-v2-6-flash | 18.8% → 27.5% | +8.7 | [−3.4, +16.0] |
 | qwen3-6-35B-A3B | 14.8% → 15.9% | +2.2 | [−6.8, +9.4] |
 | devstral2-123b | 7.2% → 9.4% | +2.2 | [−3.9, +8.1] |
+| MiniMax-M3 | 11.7% → 11.1% | −0.4 | [−7.7, +9.2] |
 | Kimi-K2.7-Code | 41.3% → 28.3% | **−13.0** | [−25.3, −1.8] |
 
 </details>

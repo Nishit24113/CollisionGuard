@@ -157,6 +157,10 @@
   CI above zero. The graded selector beats random by <b class="b">+5.9&nbsp;pp</b> on DeepSeek
   (CI [+0.7, +11.1]) and <b>+5.3&nbsp;pp</b> at a 10% budget, while <b>never</b> selecting a pair
   the note would harm &mdash; where the obvious direct-forecast baseline does worse than random.</p>
+  <p>Across GLM, DeepSeek and mimo, 9 pairs are harmed by the note. At a 25% budget the plan probe
+  gives notes to 2 of them and the intended-edit probe to 1, against 3&ndash;5 for risk ranking and
+  the LLM forecasts. On mimo neither probe is harm-free.</p>
+  <img src="static/figs/harm_analysis.png" alt="Bar charts per model: number of harmed pairs each selector gives a note at 10, 25 and 50 percent budgets" style="max-width:100%">
 </div></section>
 
 <section id="bibtex"><div class="wrap">
