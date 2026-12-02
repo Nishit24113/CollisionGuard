@@ -17,7 +17,7 @@ docker info >/dev/null 2>&1 || { echo "!! Docker is not running"; exit 2; }
 
 [ -x env/bin/python ] || "$PY312" -m venv env
 env/bin/pip install -q --upgrade pip
-env/bin/pip install -q -r requirements.txt
+env/bin/pip install -q -r requirements.txt -r requirements-cpp.txt
 env/bin/pip install -q --force-reinstall --no-deps cooperbench==0.0.29
 PATH="$PWD/env/bin:$PATH" bash scripts/patch_cooperbench.sh
 env/bin/python -m cg.provenance --check
@@ -44,4 +44,4 @@ echo "notes cache: $(ls notes_v2 | wc -l | tr -d ' ') notes"
 bash scripts/pull_flash_images.sh
 env/bin/python -m pytest -q tests
 echo
-echo "setup OK. Next: the evaluator gate (see your PLAN_<you>.md, step 4)."
+echo "setup OK. Next: the evaluator gate (see docs/REPRODUCIBILITY.md)."

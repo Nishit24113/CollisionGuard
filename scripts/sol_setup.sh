@@ -25,7 +25,7 @@ conda activate "$WORK/env"
 export PATH="$WORK/env/bin:$PATH"
 
 echo ">> installing controller requirements"
-pip install -q -r requirements.txt
+pip install -q -r requirements.txt -r requirements-cpp.txt
 # Always restore PRISTINE upstream files before patching (an older V1 patch is refused).
 pip install -q --force-reinstall --no-deps cooperbench==0.0.29
 bash scripts/patch_cooperbench.sh
@@ -44,4 +44,4 @@ python -m cg.provenance --record logs/setup_provenance.json
 chmod +x scripts/docker2apptainer
 echo
 echo "setup OK. Next: build images (sbatch scripts/build_sif_job.sbatch config/images.txt),"
-echo "then the evaluator gate (MODE=controls sbatch scripts/run_eval_cpu.sbatch)."
+echo "then the evaluator gate. See docs/REPRODUCIBILITY.md."
