@@ -1,5 +1,0 @@
-# Predictor / policy work (Priority 3+). Not needed to run trials.
-sentence-transformers>=3.0
-scikit-learn>=1.3
-numpy>=1.26
-scipy>=1.11
