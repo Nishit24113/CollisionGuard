@@ -1,24 +1,23 @@
 <div align="center">
 
-<!-- LOGO: add docs/assets/logo.svg here once chosen -->
+<img src="docs/assets/logo.svg" alt="CollisionGuard logo" width="72" height="72">
 
 # CollisionGuard
 
-**Coordination notes for parallel coding agents**
-
-Do short shared notes help two non-communicating coding agents produce code that merges
-cleanly and passes both features' tests?
-
-[![Paper](https://img.shields.io/badge/paper-PDF-16233b)](docs/paper/collisionguard.pdf)
-[![Project page](https://img.shields.io/badge/project-page-2a78d6)](site/index.html)
-[![Benchmark](https://img.shields.io/badge/benchmark-CooperBench-1a9e6f)](https://github.com/cooperbench/CooperBench)
-[![Python](https://img.shields.io/badge/python-3.12-5c6670)](requirements.txt)
-[![License: MIT](https://img.shields.io/badge/license-MIT-5c6670)](LICENSE)
+**Evaluating Short Coordination Notes for Parallel Coding Agents**
 
 Rhythm Arya · Krish Patel · Nishit Patel · Jash Karangiya<br>
-CSE 572 Data Mining · Arizona State University · Fall 2026
+Arizona State University · CSE 572 Data Mining · Fall 2026
 
-<img src="site/static/figs/collisionguard_teaser.png" alt="Two agents edit the same repository. Without a note their patches overlap and conflict; with a 150-word note they edit disjoint regions and merge cleanly." width="860">
+[![Paper](https://img.shields.io/badge/Paper-PDF-20283b?style=flat-square)](docs/paper/collisionguard.pdf)
+[![Project page](https://img.shields.io/badge/Project-page-254d91?style=flat-square)](https://kaizen-38.github.io/collisionguard-site/)
+[![Benchmark](https://img.shields.io/badge/Benchmark-CooperBench-335e9b?style=flat-square)](https://github.com/cooperbench/CooperBench)
+[![Python](https://img.shields.io/badge/Python-3.12-505d71?style=flat-square)](requirements.txt)
+[![License: MIT](https://img.shields.io/badge/License-MIT-505d71?style=flat-square)](LICENSE)
+
+<img src="docs/assets/workflow.svg" alt="Two agents get two feature requests from the same base commit, optionally with one shared note of at most 150 words, work in isolation, and their patches are merged and both hidden test suites run." width="860">
+
+<sub><b>How CollisionGuard works.</b> Strict joint success requires both patches to apply, a clean raw <code>git merge</code>, and both hidden test suites to pass.</sub>
 
 </div>
 
