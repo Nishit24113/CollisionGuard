@@ -1,0 +1,101 @@
+{
+  "config_hash": "598f82ef2b",
+  "identity": {
+    "worker_model": "minimax-m3",
+    "worker_harness": "mini_swe_agent_v2",
+    "worker_sampling": {
+      "temperature": 0.2,
+      "max_tokens": null,
+      "reasoning_effort": "low",
+      "seed_control": true,
+      "extra_headers": {
+        "x-obleth-boons": "off"
+      }
+    },
+    "agent_step_limit": 100,
+    "agent_config_sha256": "2e5e0ff2279097bf543722ac9a3a4f710c5c8e516ba0bcc50822464a09591a1f",
+    "trial_timeout_s": 3600,
+    "planner": {
+      "name": "glm-5-3-flash",
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "low",
+      "extra_headers": {
+        "x-obleth-boons": "off"
+      },
+      "seed": 0
+    },
+    "note_prompt_version": "v3",
+    "note_prompt_sha256": "7e0b13ea7d92d90aed4cfc1ab5dfe8bf85fbc646583b0867970c394d147220d9",
+    "note_augment_version": "aug2",
+    "note_word_cap": 150,
+    "merge_mode": "raw",
+    "cooperbench": {
+      "version": "0.0.29",
+      "patch_set": "V2",
+      "files": {
+        "eval/sandbox.py": "0adee7b233a686d2cc313b0d15994051680fb1b11a8daacdffdc3c6cdca5514d",
+        "agents/mini_swe_agent_v2/config/coop.yaml": "1181efc79d9c65dc7e92f8a32efa4debae6d04f89c6ca774c0d36b4eff030f56"
+      }
+    }
+  },
+  "config": {
+    "model": {
+      "name": "minimax-m3",
+      "provider": "air",
+      "harness": "mini_swe_agent_v2",
+      "api_base": "http://127.0.0.1:42450/v1",
+      "api_key_env": "CG_API_KEY",
+      "agent_config": "config/agent_air.yaml",
+      "temperature": 0.2,
+      "max_tokens": null,
+      "reasoning_effort": "low",
+      "extra_headers": {
+        "x-obleth-boons": "off"
+      },
+      "seed_control": true,
+      "step_limit": 100
+    },
+    "planner": {
+      "name": "glm-5-3-flash",
+      "api_base": "http://127.0.0.1:42450/v1",
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "low",
+      "extra_headers": {
+        "x-obleth-boons": "off"
+      },
+      "seed": 0,
+      "retries": 4
+    },
+    "experiment": {
+      "id": "air-minimax-flash",
+      "subset": "flash",
+      "repos": null,
+      "pairs": null,
+      "conditions": [
+        "no_note",
+        "note"
+      ],
+      "reps": 3,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "note_word_cap": 150,
+      "note_prompt_version": "v3",
+      "max_attempts": 3,
+      "trial_timeout_s": 3600,
+      "budget": 0.25
+    },
+    "merge": {
+      "strategy": "raw"
+    },
+    "paths": {
+      "cooperbench_root": "/home/krish/CollisionGuard",
+      "notes_dir": "/home/krish/CollisionGuard/notes_v2",
+      "runs_root": "/home/krish/CollisionGuard/experiments"
+    }
+  }
+}
