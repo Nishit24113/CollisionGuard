@@ -18,9 +18,9 @@ Arizona State University · CSE 572 Data Mining · Fall 2026
 [![Python](https://img.shields.io/badge/Python-3.12-505d71?style=flat-square)](requirements.txt)
 [![License: MIT](https://img.shields.io/badge/License-MIT-505d71?style=flat-square)](LICENSE)
 
-<img src="docs/assets/workflow.svg" alt="Two agents get two feature requests from the same base commit, optionally with one shared note of at most 150 words, work in isolation, and their patches are merged and both hidden test suites run." width="860">
+<img src="docs/assets/architecture.png" alt="System architecture. Top: the experiment pipeline, where CooperBench pairs go to the CollisionGuard controller, an optional planner note, two isolated agents, a raw git merge and both hidden test suites. Bottom: the CollisionGuard selector, which probes plans with and without the note, scores them, allocates the note budget and is evaluated by replay on frozen trial outcomes." width="900">
 
-<sub><b>How CollisionGuard works.</b> Strict joint success requires both patches to apply, a clean raw <code>git merge</code>, and both hidden test suites to pass.</sub>
+<sub><b>System architecture.</b> The experiment pipeline (top) runs each trial; the CollisionGuard selector (bottom) decides which pairs get the note and is evaluated by replay. Strict joint success requires both patches to apply, a clean raw <code>git merge</code>, and both hidden test suites to pass.</sub>
 
 </div>
 
